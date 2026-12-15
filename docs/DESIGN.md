@@ -67,7 +67,7 @@ All colours are **design tokens** (CSS custom properties). Feature code never us
 | `--berry` | Errors and destructive actions **only** | `#B3261E` | `#F2867E` |
 | `--berry-ink` | Error text on `--berry-soft` | `#8C1D17` | `#F2867E` |
 | `--berry-soft` | Error tint background | `#F9DEDB` | `#4A1E1A` |
-| `--lotus` | Rare soft accent (thank-you, donation) | `#F6C9D6` | `#E8A9BC` |
+| `--lotus` | Rare soft accent (thank-you screens) | `#F6C9D6` | `#E8A9BC` |
 | `--focus` | Keyboard focus ring | `#7A4A12` | `#F5C842` |
 
 ### 3.2 Colour rules
@@ -233,7 +233,7 @@ The poster lettering becomes a **display title style**:
 - A **dashed golden road line** (`--sun`, 4 px, dash 10 / gap 8, round caps) on a soft `--leaf-soft` / `--sun-soft` verge.
 - **Where it appears:**
   - `/timeline` uses the road as the vertical spine, with each milestone a stop along it.
-  - Step indicators (registration, checkout, donation) are short road segments.
+  - Step indicators (registration, checkout) are short road segments.
   - Section dividers on the landing page.
 - On the timeline it's a **gentle S-curve on tablet and desktop** and a **straight line on phones**, so the content stays readable.
 - **Milestone markers:**
@@ -246,7 +246,7 @@ The poster lettering becomes a **display title style**:
 - **Leaf cards:** see the radius in section 5. An optional `--leaf` blob peeking from a corner, decorative only.
 - **Light beams:** a very soft diagonal gold wash, only in the landing hero and on thank-you screens.
 - **Butterflies and sparkles:** small SVGs, at most 3 per viewport, only in the hero, empty states and success screens. They never sit on top of text or controls, and are `aria-hidden="true"`.
-- **The flower (lotus):** used once, as the success / thank-you emblem after payment or donation.
+- **The flower (lotus):** used once, as the success / thank-you emblem after a payment.
 - **Holly berries:** illustration detail only, never a UI colour (see 3.2).
 
 ---
@@ -258,7 +258,7 @@ Kenneth builds these in `src/components/ui/` on shadcn/ui. Feature owners use th
 ### Buttons
 | Variant | Look | Use |
 | :--- | :--- | :--- |
-| **Primary** | `--road` fill, `--on-road` text, Nunito 800 | The one main action per screen: Register, Pay, Donate, Check out |
+| **Primary** | `--road` fill, `--on-road` text, Nunito 800 | The one main action per screen: Register and pay, Check out |
 | **Secondary** | `--forest` 1.5 px outline, `--forest-ink` text | Alternatives: View timeline, Continue shopping |
 | **Ghost** | No border, `--ink-2` text, `--surface` on hover | Low-emphasis actions, icon buttons |
 | **Danger** | `--berry` outline and text | Destructive admin actions only, always with a confirm step |
@@ -290,9 +290,11 @@ Kenneth builds these in `src/components/ui/` on shadcn/ui. Feature owners use th
 - Success: the lotus emblem, a "Payment received" heading and the order code. Expired: a neutral state with a "Try again" primary button.
 - No decorative animation while waiting; only the countdown moves.
 
-### Donation (Dave)
-- Campaign switch as two large pills (YCR / Baksos), preset amount chips in a grid, a "Custom amount" field, then donor details.
-- Thank-you screen: lotus, warm short copy, order code, a share button (optional).
+### Registration form (Dave)
+- One card in the homepage's `#register` section. Before YCR opens it is the Webinar form (price badge, one person); after, the YCR form with an Individual / Group pill switch.
+- Group mode: the leader's row, then one row per member with a 44 px remove button, and an "Add member" secondary button. Switching to Individual hides the extra rows but keeps what was typed.
+- The price summary sits above the primary button and updates live: subtotal, group discount line (only when there is one), total, and the per-person price.
+- "Register and pay" opens the shared payment modal. If it is closed before paying, a secondary "Continue paying" button brings it back.
 
 ### E-ticket (Kenneth)
 - A ticket-shaped card with notched sides. QR on a pure white panel (even in dark mode, for scanners), at least 220 px, with name, tier and check-in badge below.
@@ -327,6 +329,7 @@ Kenneth builds these in `src/components/ui/` on shadcn/ui. Feature owners use th
 
 ## 10. Motion
 
+- Every button and pill choice scales to 97% while pressed (`globals.css`), so a tap answers before the finger lifts.
 - Durations: 120 ms (press), 200 ms (hover / small changes), 320 ms (sheets, modals). Easing: `cubic-bezier(0.2, 0.8, 0.2, 1)`.
 - Allowed: buttons lift slightly on hover; sheets slide up; timeline milestones fade in once as they scroll into view; butterflies drift slowly in the hero.
 - Nothing loops forever except a slow butterfly drift and the payment countdown.
