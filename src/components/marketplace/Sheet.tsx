@@ -47,7 +47,7 @@ export function Sheet({
           <X size={24} strokeWidth={1.75} aria-hidden="true" />
         </button>
       </div>
-      <div className="p-5">{children}</div>
+      <div className="p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))]">{children}</div>
     </dialog>
   );
 }

@@ -40,7 +40,13 @@ export function MemberFields({
 
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <Field label="Full name" placeholder="Maria Santoso" autoFocus={autoFocus} {...field("fullName", "name")} />
+      <Field
+        label="Full name"
+        placeholder="Maria Santoso"
+        autoCapitalize="words"
+        autoFocus={autoFocus}
+        {...field("fullName", "name")}
+      />
       <Field label="Email" type="email" placeholder="name@email.com" {...field("email", "email")} />
       <Field
         label="WhatsApp number"

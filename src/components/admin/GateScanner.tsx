@@ -156,6 +156,9 @@ export function GateScanner({ checkIn }: { checkIn: (code: string) => Promise<Ch
             maxLength={200}
             autoComplete="off"
             autoCapitalize="characters"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="go"
             placeholder="YCR-T-0002"
             className="min-h-11 rounded-xl border border-line-strong bg-surface px-3 text-base font-normal"
           />

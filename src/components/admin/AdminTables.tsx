@@ -107,6 +107,7 @@ export function AdminTables({ participants, orders }: { participants: AdminParti
           Search
           <input
             type="search"
+            enterKeyHint="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={view === "participants" ? "Maria or YCR-T-0001" : "Maria or YCR-2026-A001"}

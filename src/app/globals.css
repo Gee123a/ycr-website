@@ -4,6 +4,30 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Native-feeling taps: no double-tap delay, no text selection on long press, feedback on press not release. */
+  button,
+  a,
+  label:has(> input[type="radio"]) {
+    touch-action: manipulation;
+  }
+
+  button,
+  label:has(> input[type="radio"]) {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  button:not(:disabled),
+  label:has(> input[type="radio"]) {
+    transition: transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  button:not(:disabled):active,
+  label:has(> input[type="radio"]):active {
+    transform: scale(0.97);
   }
 
   body {

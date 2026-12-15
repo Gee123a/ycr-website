@@ -33,7 +33,7 @@ export function CartDrawer({
         role="status"
         className={
           toast
-            ? "fixed inset-x-4 bottom-20 z-30 mx-auto w-fit max-w-sm rounded-xl bg-surface-raised px-4 py-3 text-sm font-semibold shadow-raised"
+            ? "fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] z-30 mx-auto w-fit max-w-sm rounded-xl bg-surface-raised px-4 py-3 text-sm font-semibold shadow-raised"
             : "sr-only"
         }
       >
@@ -43,7 +43,7 @@ export function CartDrawer({
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="fixed right-4 bottom-4 z-20 inline-flex min-h-12 items-center gap-2 rounded-full bg-forest px-5 font-extrabold text-on-forest shadow-raised"
+        className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-20 inline-flex min-h-12 items-center gap-2 rounded-full bg-forest px-5 font-extrabold text-on-forest shadow-raised"
       >
         <ShoppingBag size={20} strokeWidth={1.75} aria-hidden="true" />
         Cart
@@ -105,7 +105,7 @@ function CartRow({ cart, item, products }: { cart: CartItem[]; item: CartItem; p
   return (
     <li className="flex flex-col gap-2 py-4 first:pt-0">
       <div className="flex justify-between gap-3">
-        <p className="font-bold">
+        <p className="font-bold wrap-anywhere">
           {product.name}
           {item.variantLabel && <span className="block text-sm font-semibold text-ink-2">{item.variantLabel}</span>}
         </p>

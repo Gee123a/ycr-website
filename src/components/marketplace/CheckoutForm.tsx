@@ -64,7 +64,14 @@ export function CheckoutForm({
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-4">
       <h3 className="text-[17px] font-bold">Your details</h3>
-      <Field label="Full name" name="buyerName" autoComplete="name" placeholder="Maria Santoso" error={errors.buyerName} />
+      <Field
+        label="Full name"
+        name="buyerName"
+        autoComplete="name"
+        autoCapitalize="words"
+        placeholder="Maria Santoso"
+        error={errors.buyerName}
+      />
       <Field
         label="Email"
         name="buyerEmail"

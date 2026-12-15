@@ -34,7 +34,7 @@ export function ProductCard({ product }: { product: ProductSummary }) {
       </div>
 
       <div className="flex flex-1 flex-col gap-2 p-3 sm:p-4">
-        <h2 className="text-[15px] leading-snug font-bold text-ink sm:text-base">{product.name}</h2>
+        <h2 className="text-[15px] leading-snug font-bold wrap-anywhere text-ink sm:text-base">{product.name}</h2>
         <p className="text-base font-extrabold text-ink tabular-nums">{formatRupiah(product.priceIdr)}</p>
         <div>
           <StockBadge stockAvailable={product.stockAvailable} />
