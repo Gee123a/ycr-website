@@ -1,65 +1,35 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
-  --canvas: #fff8e7;
-  --surface: #fffdf6;
+  /* Official MASDES_The Highway Palette (Canva Slide 5) */
+  --canvas: #fbfdf9;
+  --surface: #ffffff;
   --surface-raised: #ffffff;
-  --ink: #3b2a14;
-  --ink-2: #6b5a3e;
-  --ink-muted: #7a6a4c;
-  --line: #e8ddbf;
-  --line-strong: #d9cba3;
-  --forest: #4f6b16;
-  --forest-ink: #3e5410;
-  --on-forest: #fff8e7;
-  --leaf: #c9d86a;
-  --leaf-soft: #eef3d2;
-  --sun: #f2c230;
-  --sun-soft: #fbebb0;
-  --road: #b5520c;
-  --road-hover: #9a440a;
-  --on-road: #fff8e7;
-  --wood: #7a4a12;
+  --ink: #573b26;
+  --ink-2: #75563e;
+  --ink-muted: #8d745f;
+  --line: #eadfce;
+  --line-strong: #d8c6ad;
+  --forest: #5b9130;
+  --forest-ink: #446e23;
+  --on-forest: #fbfdf9;
+  --leaf: #9ec247;
+  --leaf-soft: #eef5dc;
+  --sun: #ffda6a;
+  --sun-soft: #fff2c2;
+  --road: #5b9130;
+  --road-hover: #4a7726;
+  --on-road: #fbfdf9;
+  --wood: #895e3d;
+  --sand: #f6cea3;
   --berry: #b3261e;
   --berry-ink: #8c1d17;
   --berry-soft: #f9dedb;
-  --lotus: #f6c9d6;
-  --focus: #7a4a12;
+  --lotus: #f7cecf;
+  --focus: #5b9130;
 
-  --shadow-card: 0 2px 0 var(--line), 0 6px 16px rgb(122 74 18 / 0.08);
-  --shadow-raised: 0 12px 32px rgb(122 74 18 / 0.16);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --canvas: #1c1a0e;
-    --surface: #2a2814;
-    --surface-raised: #34321a;
-    --ink: #f6efd8;
-    --ink-2: #cfc4a0;
-    --ink-muted: #a39a7c;
-    --line: #3a3720;
-    --line-strong: #55512f;
-    --forest: #b5cc5a;
-    --forest-ink: #d3e28f;
-    --on-forest: #1c1a0e;
-    --leaf: #5e7320;
-    --leaf-soft: #2f3a12;
-    --sun: #f5c842;
-    --sun-soft: #4a3d10;
-    --road: #f08a24;
-    --road-hover: #f5a04a;
-    --on-road: #2a1606;
-    --wood: #5a3a0c;
-    --berry: #f2867e;
-    --berry-ink: #f2867e;
-    --berry-soft: #4a1e1a;
-    --lotus: #e8a9bc;
-    --focus: #f5c842;
-
-    --shadow-card: 0 0 0 1px var(--line-strong);
-    --shadow-raised: 0 0 0 1px var(--line-strong);
-  }
+  --shadow-card: 0 2px 0 var(--line), 0 6px 16px rgb(137 94 61 / 0.08);
+  --shadow-raised: 0 12px 32px rgb(137 94 61 / 0.16);
 }
 
 @theme inline {
@@ -82,6 +52,7 @@
   --color-road-hover: var(--road-hover);
   --color-on-road: var(--on-road);
   --color-wood: var(--wood);
+  --color-sand: var(--sand);
   --color-berry: var(--berry);
   --color-berry-ink: var(--berry-ink);
   --color-berry-soft: var(--berry-soft);
