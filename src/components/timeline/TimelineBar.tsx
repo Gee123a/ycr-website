@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Check, Clock, MapPin, Radio, User } from "lucide-react";
 import type {
   RundownSession,
@@ -24,12 +24,17 @@ interface TimelineBarProps {
   rundown?: RundownSession[];
 }
 
+const neverChanges = () => () => {};
+
 export function TimelineBar({
   milestones = MOCK_MILESTONES,
   rundown = MOCK_RUNDOWN,
 }: TimelineBarProps) {
   const [selected, setSelected] = useState<ModalSelection | null>(null);
-  const [previewDDay, setPreviewDDay] = useState<boolean>(() => isDDay());
+  // The page is prerendered, so only the visitor's browser knows whether today is D-Day.
+  const isToday = useSyncExternalStore(neverChanges, () => isDDay(), () => false);
+  const [override, setOverride] = useState<boolean | null>(null);
+  const previewDDay = override ?? isToday;
 
   return (
     <>
@@ -44,7 +49,7 @@ export function TimelineBar({
             </span>
             <button
               type="button"
-              onClick={() => setPreviewDDay((v) => !v)}
+              onClick={() => setOverride(!previewDDay)}
               className="min-h-9 rounded-full border border-dashed border-line-strong bg-canvas px-3 text-xs font-bold text-ink-2 hover:text-ink"
             >
               Preview Mode: {previewDDay ? "D-Day Hero" : "Pre-D-Day Bar"}
