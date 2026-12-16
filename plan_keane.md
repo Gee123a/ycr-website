@@ -42,6 +42,8 @@
 
 ## 2. Step-by-Step Task Checklist
 
+> **Current Status**: Initial implementation exists on unmerged branch `feat/be-keane-orders-payments` (`0002_marketplace_and_orders.sql`, `orders.service.ts`, `payments.service.ts`, `api/webhooks/payment/route.ts`, `0005_donations.sql`, `donations.service.ts`). Pending PR review, merge to `main`, Sean's `0001` base migration, and live Tripay merchant credentials.
+
 - [ ] **Task 1: Orders & Payment Logs Migration (`0002_marketplace_and_orders.sql`)**
   - [ ] Create `orders` table (`id`, `order_code`, `order_type`, `buyer_name`, `buyer_email`, `buyer_whatsapp`, `amount_subtotal_idr`, `amount_discount_idr`, `amount_total_idr`, `payment_method`, `payment_reference`, `payment_qr_or_va`, `payment_status`, `expires_at`, `paid_at`).
   - [ ] Create `order_items` table (`id`, `order_id`, `product_id`, `variant_label`, `quantity`, `unit_price_idr`).

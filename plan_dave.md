@@ -10,13 +10,14 @@
 - **Email**: `dtristian@student.ciputra.ac.id` | **GitHub**: [@Dave03062006](https://github.com/Dave03062006)
 - **Branch Prefix**: `feat/fe-dave-*`
 - **Primary Deliverables**:
-  1. Registration Zod contract (`src/lib/contracts/registration.contract.ts`): MemberSchema with optional `nimOrInstitution`, paid Webinar, paid YCR individual, and paid YCR group schemas.
-  2. Context-aware Paid Registration Form (`src/components/registration/RegistrationForm.tsx`): switches between Paid Webinar (before `YCR_OPENS_AT`) and Paid YCR (on/after `YCR_OPENS_AT`), supports Individual vs Group (dynamic member rows), optional `nimOrInstitution`, integrated payment method selection (`PaidMethodSchema`), and live tiered pricing calculation referencing `src/lib/constants.ts`.
-  3. Client-side mock registration submission (`src/app/mock-registration.ts`): returns mock `CheckoutSessionResponse`.
-  4. Cleanup: Delete `/donate` route (`src/app/donate/`) and `src/components/donation/` (public donations will eventually merge into the marketplace checkout flow).
-  5. Committee Admin dashboard (`/admin`) — **[x] DONE**.
-  6. Mobile Camera QR Gate Scanner (`/admin/scan`) — **[x] DONE**.
-  7. Official Marketplace Catalog, Cart Drawer, and Payment Modal (`/marketplace`) — **[x] DONE (Active & Retained)**: Dave's completed marketplace storefront is celebrated, valued, and retained in this repository as an active first-class page!
+  1. Registration Zod contract (`src/lib/contracts/registration.contract.ts`) — **[x] DONE**.
+  2. Context-aware Paid Registration Form (`src/components/registration/RegistrationForm.tsx`) — **[x] DONE (Mock)**.
+  3. Client-side mock registration submission (`src/app/mock-registration.ts`) — **[x] DONE**.
+  4. Cleanup: Delete `/donate` route (`src/app/donate/`) and `src/components/donation/` — **[x] DONE**.
+  5. Committee Admin dashboard (`/admin`) — **[x] DONE (UI + Mock)**.
+  6. Mobile Camera QR Gate Scanner (`/admin/scan`) — **[x] DONE (UI + Mock)**.
+  7. Official Marketplace Catalog, Cart Drawer, and Payment Modal (`/marketplace`) — **[x] DONE (UI + Mock, Active & Retained)**.
+  8. Backend Wiring: Swap mock handlers in registration, marketplace, payment modal (`order-status.ts`), admin, and gate scanner to live Supabase + Tripay once Sean & Keane merge — **[ ] Pending**.
 
 ### Allowed Files & Directories (READ & WRITE)
 - `src/lib/contracts/registration.contract.ts`
@@ -45,8 +46,8 @@
 
 ## 2. Step-by-Step Task Checklist
 
-- [ ] **Task 1: Registration Zod Contract (`src/lib/contracts/registration.contract.ts`)**
-  - [ ] Define and export `MemberSchema` with optional `nimOrInstitution`:
+- [x] **Task 1: Registration Zod Contract (`src/lib/contracts/registration.contract.ts`) — [DONE]**
+  - [x] Define and export `MemberSchema` with optional `nimOrInstitution`:
     ```ts
     import { z } from 'zod';
     import { WhatsappSchema, PaidMethodSchema } from './common.contract';
@@ -59,7 +60,7 @@
     });
     export type Member = z.infer<typeof MemberSchema>;
     ```
-  - [ ] Define and export `CreateWebinarRegistrationSchema` (PAID - Rp 50.000 placeholder):
+  - [x] Define and export `CreateWebinarRegistrationSchema` (PAID - Rp 50.000 placeholder):
     ```ts
     export const CreateWebinarRegistrationSchema = z.object({
       member: MemberSchema,
@@ -67,7 +68,7 @@
     });
     export type CreateWebinarRegistrationInput = z.infer<typeof CreateWebinarRegistrationSchema>;
     ```
-  - [ ] Define and export `CreateYcrRegistrationSchema` (PAID - Rp 150.000 placeholder):
+  - [x] Define and export `CreateYcrRegistrationSchema` (PAID - Rp 150.000 placeholder):
     ```ts
     export const CreateYcrRegistrationSchema = z.object({
       member: MemberSchema,
@@ -75,7 +76,7 @@
     });
     export type CreateYcrRegistrationInput = z.infer<typeof CreateYcrRegistrationSchema>;
     ```
-  - [ ] Define and export `CreateYcrGroupSchema` (PAID - Tiered volume pricing):
+  - [x] Define and export `CreateYcrGroupSchema` (PAID - Tiered volume pricing):
     ```ts
     export const CreateYcrGroupSchema = z.object({
       members: z.array(MemberSchema).min(1),
@@ -83,48 +84,19 @@
     });
     export type CreateYcrGroupInput = z.infer<typeof CreateYcrGroupSchema>;
     ```
-  - [ ] Export inferred TypeScript types for all registration schemas.
+  - [x] Export inferred TypeScript types for all registration schemas.
 
-- [ ] **Task 2: Context-Aware Paid Registration Form (`src/components/registration/RegistrationForm.tsx`)**
-  - [ ] Import constants from `src/lib/constants.ts` (`YCR_OPENS_AT`, `PRICE_WEBINAR_IDR`, `PRICE_YCR_INDIVIDUAL_IDR`, `DISCOUNT_TIER_5`, `DISCOUNT_TIER_10`).
-  - [ ] Implement context-aware form switcher based on current time vs `YCR_OPENS_AT`:
-    - Before `YCR_OPENS_AT`: Render Webinar registration form (individual only).
-    - After `YCR_OPENS_AT`: Render YCR registration form with Individual / Group toggle.
-  - [ ] **Webinar Form (PAID - Rp 50.000)**:
-    - Input fields: Full Name, Email, WhatsApp number, optional NIM / Institution (`nimOrInstitution`).
-    - Payment method selector (`PaidMethodSchema`: QRIS, BCAVA, BRIVA, BNIVA, MANDIRIVA).
-    - Display price badge: `Rp 50.000`.
-    - Validated by `CreateWebinarRegistrationSchema`.
-    - On submit, triggers checkout session via payment gateway / mock handler.
-  - [ ] **YCR Form (PAID - Individual vs Group)**:
-    - Pill toggle selector: "Individual" vs "Group".
-    - *Individual Mode*:
-      - Member fields: Full Name, Email, WhatsApp, optional `nimOrInstitution`.
-      - Base price: `PRICE_YCR_INDIVIDUAL_IDR` (Rp 150.000).
-      - Payment method selector (`PaidMethodSchema`).
-      - Validated by `CreateYcrRegistrationSchema`.
-    - *Group Mode*:
-      - Leader row (Member 1): Full Name, Email, WhatsApp, optional `nimOrInstitution`.
-      - "Add Member" button to append new member input rows dynamically (Full Name, Email, WhatsApp, optional `nimOrInstitution`).
-      - Remove button (`×`) on each appended member row to delete.
-      - Payment method selector (`PaidMethodSchema`).
-      - Validated by `CreateYcrGroupSchema`.
-  - [ ] **Live Tiered Price Calculator (YCR Registration)**:
-    - Calculate and display live price summary dynamically using `src/lib/constants.ts`:
-      - 1–4 people: `PRICE_YCR_INDIVIDUAL_IDR` = Rp 150.000 / person
-      - 5–9 people: 10% discount (`DISCOUNT_TIER_5`) $\rightarrow$ Rp 135.000 / person
-      - ≥10 people: 20% discount (`DISCOUNT_TIER_10`) $\rightarrow$ Rp 120.000 / person
-      - Live subtotal, discount, and grand total recalculate dynamically as members are added or removed.
-  - [ ] Connect form submission to mock submit handler in `src/app/mock-registration.ts` with loading state, payment modal display, and success feedback.
+- [x] **Task 2: Context-Aware Paid Registration Form (`src/components/registration/RegistrationForm.tsx`) — [DONE]**
+  - [x] Import constants from `src/lib/constants.ts` (`YCR_OPENS_AT`, `PRICE_WEBINAR_IDR`, `PRICE_YCR_INDIVIDUAL_IDR`, `DISCOUNT_TIER_5`, `DISCOUNT_TIER_10`).
+  - [x] Implement context-aware form switcher (`WebinarForm.tsx` before `YCR_OPENS_AT`, `YcrForm.tsx` on/after `YCR_OPENS_AT`).
+  - [x] Support Webinar (PAID), YCR Individual (PAID), and YCR Group (dynamic member add/remove rows, live tiered pricing via `PriceSummary.tsx` + `pricing.ts`, unit tests in `pricing.test.mjs`).
+  - [x] Connect form submission to mock submit handler in `src/app/mock-registration.ts` with `PaymentModal` preview.
 
-- [ ] **Task 3: Client Mock Registration Handler (`src/app/mock-registration.ts`)**
-  - [ ] Implement mock submission function handling both Webinar and YCR payloads.
-  - [ ] Simulate network delay (`500ms`) and return mock `CheckoutSessionResponse` (with `orderCode`, `paymentStatus: 'PENDING'`, `amountTotalIdr`, and mock QRIS URL or VA number).
+- [x] **Task 3: Client Mock Registration Handler (`src/app/mock-registration.ts`) — [DONE]**
+  - [x] Implement mock submission function handling both Webinar and YCR payloads, returning mock `CheckoutSessionResponse`.
 
-- [ ] **Task 4: Delete `/donate` Route & Components (Scope Cleanup)**
-  - [ ] Delete `src/app/donate/` route directory (`page.tsx`, `mock-donation.ts`).
-  - [ ] Delete `src/components/donation/` directory (`DonationForm.tsx`, `amount.ts`, `amount.test.mjs`).
-  - [ ] Note: Public donations will eventually be merged into the marketplace flow.
+- [x] **Task 4: Delete `/donate` Route & Components (Scope Cleanup) — [DONE]**
+  - [x] Deleted `src/app/donate/` route directory and `src/components/donation/` directory.
 
 - [x] **Task 5: Official Marketplace Catalog & Payment Modal (`src/app/marketplace/`) — [DONE / RETAINED]**
   - [x] Marketplace catalog, Category Filter, Cart Drawer (`CartDrawer.tsx`), and Payment Modal (`PaymentModal.tsx`) completed.
@@ -135,10 +107,15 @@
   - [x] Filterable orders and participants table with search by name/order code (`AdminTables.tsx`).
   - [x] 1-Click "Export to CSV" button (`report.ts`).
 
-- [x] **Task 7: Mobile Camera QR Gate Scanner (`src/app/admin/scan/page.tsx`) — [DONE]**
+- [x] **Task 7: Mobile Camera QR Gate Scanner (`src/app/admin/scan/page.tsx`) — [DONE (UI + Mock)]**
   - [x] Camera QR code scanner integration (`GateScanner.tsx`).
   - [x] On QR scan: Send `ticket_code` to verification service / mock check-in (`mock-check-in.ts`).
   - [x] Visual & audio feedback: Green card for valid ticket, Red alert for duplicate scan (`ALREADY_CHECKED_IN`).
+
+- [ ] **Task 8: Backend Integration & Production Wiring (Blocked on Sean & Keane)**
+  - [ ] Swap `mock-registration.ts`, `mock-products.ts`, `mock-checkout.ts`, `mock-dashboard.ts`, and `mock-check-in.ts` to live Server Actions / Supabase queries.
+  - [ ] Replace custom event preview in `src/components/marketplace/order-status.ts` with scoped Supabase Realtime + HTTP polling fallback (`PAID` / `EXPIRED`).
+  - [ ] Ensure static merch/event images live in `public/` (not Supabase Storage) to preserve free-tier egress.
 
 ---
 
