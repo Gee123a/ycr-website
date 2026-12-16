@@ -7,11 +7,12 @@
 | **Design System** | **"Sunlit Highway" tokens** (`docs/DESIGN.md`) | Lilita One + Nunito via `next/font`, light/dark via `prefers-color-scheme` | **Dave** (system) & **Ken** (implementation) |
 | **Shared Constants** | **Single Source of Truth** (`src/lib/constants.ts`) | Dates (`YCR_OPENS_AT`, `YCR_DATE_MIDNIGHT`), Prices & Volume Tiers | **Shared** |
 | **Client State & Forms** | **React Hook Form + Zod** | Dynamic group member rows, tiered pricing & validation | **Ken** & **Dave** |
-| **Cart State** | **Zustand** | Persistent client cart for official merchandise (`/marketplace`) | **Dave** |
-| **Backend & Database** | **Supabase (PostgreSQL)** | Managed PostgreSQL 15+ with RLS & Atomic RPCs | **Sean** & **Keane** |
+| **Cart State** | **`localStorage` + `useSyncExternalStore`** | Persistent client cart for official merchandise (`/marketplace`) | **Dave** |
+| **Backend & Database** | **Supabase (PostgreSQL)** | Free Tier (500 MB DB, 5 GB Egress) — Managed PostgreSQL 15+ with RLS & Atomic RPCs | **Sean** & **Keane** |
 | **Authentication** | **Supabase Auth (`@supabase/ssr`)** | Cookie-based SSR Auth for Committee Admin Portal (`/admin`) | **Sean** |
-| **Realtime Engine** | **Supabase Realtime** | Live registration payment updates via WebSockets | **Dave** & **Keane** |
-| **Storage** | **Supabase Storage** | Event assets, badges, and E-Ticket generation | **Sean** & **Keane** |
+| **Realtime Engine** | **Supabase Realtime** | Scoped strictly to open `PaymentModal` (200 concurrent limit; HTTP polling fallback) | **Dave** & **Keane** |
+| **Static Assets & Media** | **Next.js `public/` (Vercel CDN)** | Event posters, brand emblems, merch photos (avoids Supabase Egress/Storage usage) | **Ken** & **Dave** |
+| **Hosting & Deployment** | **Vercel (Hobby / Free Tier)** | Auto-deploy from `main`, 100 GB/mo bandwidth, HTTPS + custom domain | **Gee** |
 | **Payment Gateway** | **Tripay / Midtrans Snap** | QRIS (0.7% MDR) & Virtual Accounts + HMAC Webhook | **Keane** |
 | **QR Ticket Engine** | **`qrcode.react` + `html5-qrcode`** | Scannable QR generation + Mobile Camera Gate Scanner (`/admin/scan`) | **Ken** & **Dave** |
 
@@ -74,3 +75,7 @@
   - Pre-D-Day: returns `milestones[]` for the timeline bar.
   - On D-Day: returns `rundown[]` sessions for the expanded hero showcase stage.
   - Ken's `TimelineBar.tsx` fetches from this endpoint; falls back to `src/components/timeline/mock-timeline.ts` during local development.
+- **Free-Tier Scaling & Caching Rules (~200 Concurrent Target)**:
+  - **Public Data Caching**: Cache `/api/timeline`, D-Day rundown, and `/marketplace` catalog with Next.js (`revalidate = 60`s) so traffic spikes do not spam PostgreSQL.
+  - **Zero Image Egress on Supabase**: Store all merch photos, posters, and brand assets in Next.js `public/` (served by Vercel CDN, 100 GB/mo free).
+  - **Scoped Realtime**: Open WebSocket subscriptions only while `PaymentModal` is `PENDING` and unsubscribe immediately on `PAID` / `EXPIRED` / close (with HTTP polling fallback).
