@@ -7,7 +7,7 @@ import type { CheckoutSessionResponse, PaidMethod } from "@/lib/contracts";
 import { formatRupiah } from "./catalog";
 import { PAYMENT_METHOD_LABELS } from "./checkout";
 import { formatCountdown, secondsLeft } from "./countdown";
-import { previewOrderStatus, watchOrderStatus, type OrderStatus } from "./order-status";
+import { watchOrderStatus, type OrderStatus } from "./order-status";
 import { Sheet } from "./Sheet";
 
 const PRIMARY =
@@ -114,16 +114,6 @@ export function PaymentModal({
             <button type="button" className={GHOST} onClick={onRetry}>
               Go back and change something
             </button>
-            {process.env.NODE_ENV === "development" && (
-              <div className="flex justify-center gap-2 border-t border-line pt-3">
-                <button type="button" className={GHOST} onClick={() => previewOrderStatus(session.orderCode, "PAID")}>
-                  Preview: paid
-                </button>
-                <button type="button" className={GHOST} onClick={() => previewOrderStatus(session.orderCode, "EXPIRED")}>
-                  Preview: expired
-                </button>
-              </div>
-            )}
           </>
         )}
       </div>

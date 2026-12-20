@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, Info } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { GateScanner } from "@/components/admin/GateScanner";
-import { checkInTicket } from "./mock-check-in";
+import { checkInTicket } from "./check-in-action";
 
 export const metadata: Metadata = {
   title: "Gate scanner",
@@ -23,10 +23,6 @@ export default function ScanPage() {
         <h1 className="text-xl font-extrabold">Gate scanner</h1>
       </div>
 
-      <p className="flex items-start gap-2 rounded-xl bg-sun-soft px-4 py-3 text-sm text-ink">
-        <Info size={18} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />
-        Preview: only sample tickets such as YCR-T-0002 work.
-      </p>
 
       <GateScanner checkIn={checkInTicket} />
     </main>

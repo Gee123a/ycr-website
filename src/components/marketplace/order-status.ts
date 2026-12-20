@@ -1,18 +1,26 @@
+import { getOrderStatus } from "./order-status-action";
+
 export type OrderStatus = "PENDING" | "PAID" | "EXPIRED" | "FAILED";
 
-const EVENT_NAME = "ycr-preview-order-status";
+const POLL_MS = 3000;
 
-// shortcut: there is no Supabase client yet, so only the development preview buttons report a status.
-// DV07 replaces this body with a Realtime subscription on orders.payment_status.
+// Asks the server until the order leaves PENDING. A failed check is skipped and tried again.
 export function watchOrderStatus(orderCode: string, onStatus: (status: OrderStatus) => void): () => void {
-  function listen(event: Event) {
-    const { detail } = event as CustomEvent<{ orderCode: string; status: OrderStatus }>;
-    if (detail.orderCode === orderCode) onStatus(detail.status);
-  }
-  window.addEventListener(EVENT_NAME, listen);
-  return () => window.removeEventListener(EVENT_NAME, listen);
-}
+  let timer: ReturnType<typeof setTimeout>;
+  let isStopped = false;
 
-export function previewOrderStatus(orderCode: string, status: OrderStatus) {
-  window.dispatchEvent(new CustomEvent(EVENT_NAME, { detail: { orderCode, status } }));
+  async function check() {
+    try {
+      const status = await getOrderStatus(orderCode);
+      if (isStopped) return;
+      if (status && status !== "PENDING") return onStatus(status);
+    } catch {}
+    if (!isStopped) timer = setTimeout(check, POLL_MS);
+  }
+
+  timer = setTimeout(check, POLL_MS);
+  return () => {
+    isStopped = true;
+    clearTimeout(timer);
+  };
 }

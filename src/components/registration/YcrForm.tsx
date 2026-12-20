@@ -3,7 +3,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import { Plus, X } from "lucide-react";
 import { PaymentMethodField } from "@/components/marketplace/PaymentMethodField";
-import { registerYcr, registerYcrGroup } from "@/app/mock-registration";
+import { registerYcr, registerYcrGroup } from "@/services/orders.service";
 import { CreateYcrGroupSchema, CreateYcrRegistrationSchema } from "@/lib/contracts";
 import { MemberFields, readMember } from "./MemberFields";
 import { PriceSummary } from "./PriceSummary";

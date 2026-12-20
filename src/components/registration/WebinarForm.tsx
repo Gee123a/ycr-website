@@ -3,7 +3,7 @@
 import { useRef, type FormEvent } from "react";
 import { formatRupiah } from "@/components/marketplace/catalog";
 import { PaymentMethodField } from "@/components/marketplace/PaymentMethodField";
-import { registerWebinar } from "@/app/mock-registration";
+import { registerWebinar } from "@/services/orders.service";
 import { PRICE_WEBINAR_IDR } from "@/lib/constants";
 import { CreateWebinarRegistrationSchema } from "@/lib/contracts";
 import { MemberFields, readMember } from "./MemberFields";

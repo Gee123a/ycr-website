@@ -1,20 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Info, ScanLine } from "lucide-react";
+import { Suspense } from "react";
+import { ScanLine } from "lucide-react";
 import { AdminTables } from "@/components/admin/AdminTables";
 import { KpiCards } from "@/components/admin/KpiCards";
 import { dashboardTotals } from "@/components/admin/report";
-import { getAdminDashboard } from "./mock-dashboard";
+import { getAdminDashboard } from "@/services/admin.service";
 
 export const metadata: Metadata = {
   title: "Committee dashboard",
   robots: { index: false, follow: false },
 };
 
-// Sean's middleware (SN01) must protect /admin before DV07 puts real people here.
-export default async function AdminPage() {
-  const dashboard = await getAdminDashboard();
-
+export default function AdminPage() {
   return (
     <main className="mx-auto flex w-full max-w-[1120px] flex-col gap-5 px-4 py-6 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -28,13 +26,21 @@ export default async function AdminPage() {
         </Link>
       </div>
 
-      <p className="flex items-start gap-2 rounded-xl bg-sun-soft px-4 py-3 text-sm text-ink">
-        <Info size={18} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />
-        Preview: these are invented people and orders.
-      </p>
+      <Suspense fallback={<div aria-busy="true" aria-label="Loading the dashboard" className="h-96 animate-pulse rounded-xl bg-line" />}>
+        <Dashboard />
+      </Suspense>
+    </main>
+  );
+}
 
+// Reads the signed-in committee member, so it must render at request time, not during prerendering.
+async function Dashboard() {
+  const dashboard = await getAdminDashboard();
+
+  return (
+    <>
       <KpiCards totals={dashboardTotals(dashboard)} />
       <AdminTables participants={dashboard.participants} orders={dashboard.orders} />
-    </main>
+    </>
   );
 }

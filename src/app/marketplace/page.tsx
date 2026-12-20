@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Info } from "lucide-react";
 import { CartDrawer } from "@/components/marketplace/CartDrawer";
 import { CategoryFilter } from "@/components/marketplace/CategoryFilter";
 import { ProductGrid, ProductGridSkeleton } from "@/components/marketplace/ProductGrid";
 import { parseCategory } from "@/components/marketplace/catalog";
-import { createMarketplaceOrder } from "./mock-checkout";
-import { getMarketplaceProducts } from "./mock-products";
+import { createMarketplaceOrder, getMarketplaceProducts } from "@/services/orders.service";
 
 export const metadata: Metadata = {
   title: "Marketplace",
@@ -23,10 +21,6 @@ export default function MarketplacePage({ searchParams }: PageProps<"/marketplac
         </p>
       </header>
 
-      <p className="flex items-start gap-2 rounded-xl bg-sun-soft px-4 py-3 text-sm text-ink">
-        <Info size={18} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />
-        Preview: these are sample products and prices while the shop is being built.
-      </p>
 
       <Suspense fallback={<ProductGridSkeleton />}>
         <Catalog searchParams={searchParams} />
