@@ -1,3 +1,4 @@
+import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { ArrowDown, ImageIcon, ShoppingBag, Ticket } from "lucide-react";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -16,8 +17,15 @@ function formatIdr(amount: number): string {
   return `Rp ${amount.toLocaleString("id-ID")}`;
 }
 
-export default function HomePage() {
-  const isYcrOpen = Date.now() >= YCR_OPENS_AT;
+// A prerendered page may not read the clock directly, so the answer is cached and refreshed every minute.
+async function getIsYcrOpen() {
+  "use cache";
+  cacheLife("minutes");
+  return Date.now() >= YCR_OPENS_AT;
+}
+
+export default async function HomePage() {
+  const isYcrOpen = await getIsYcrOpen();
 
   return (
     <div className="flex min-h-dvh flex-col bg-canvas text-ink">

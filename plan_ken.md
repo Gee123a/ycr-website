@@ -40,46 +40,33 @@
 
 ## 2. Step-by-Step Task Checklist
 
-- [ ] **Task 1: Sticky Timeline Bar & D-Day Hero Expansion (`src/components/timeline/TimelineBar.tsx`)**
-  - [ ] Implement full-width horizontal progress bar component sticky at the top of the viewport (`sticky top-0 z-40`).
-  - [ ] Render milestone nodes in chronological order: Baksos, Ziarah, Webinar, YCR.
-  - [ ] Support three distinct visual node states:
-    - `PAST`: Filled green circle with completed indicator.
-    - `NOW`: Pulsing gold glow (`box-shadow` / animation token) indicating the active milestone.
-    - `UPCOMING`: Hollow circle with subtle border.
-  - [ ] Hover interaction: Floating tooltip displaying milestone title and date label.
-  - [ ] **D-Day Hero Expansion Logic**:
-    - Check current timestamp against `YCR_DATE_MIDNIGHT` from `src/lib/constants.ts` (`Date.now() >= YCR_DATE_MIDNIGHT`).
-    - When D-Day arrives: The timeline expands significantly from a simple top bar into the **primary visual hero focus of the page**.
-    - Renders an expanded live **Rundown Showcase stage**:
-      - Prominent chronological session cards.
-      - Dynamic "HAPPENING NOW" live time indicator for current session.
-      - Speaker portraits/names, talk titles, and room/stage locations.
-      - Upgraded hero layout and typography using "Sunlit Highway" tokens.
-    - Below this hero stage, the registration form steps down into a secondary role (or displays "Registration Closed / Today's Live Event").
-  - [ ] Connect to mock data in `src/components/timeline/mock-timeline.ts` until Sean's backend timeline endpoint is wired.
+- [x] **Task 1: Sticky Timeline Bar & D-Day Hero Expansion (`src/components/timeline/TimelineBar.tsx`) — [Lofi DONE, API Wiring Pending]**
+  - [x] Implement full-width horizontal progress bar component sticky at the top of the viewport (`sticky top-0 z-40`).
+  - [x] Render milestone nodes in chronological order: Baksos, Ziarah, Webinar, YCR.
+  - [x] Support three distinct visual node states (`PAST`, `NOW`, `UPCOMING`).
+  - [x] Hover tooltip (`title` / date label) and D-Day Hero Expansion preview toggle (`Date.now() >= YCR_DATE_MIDNIGHT`).
+  - [x] Connect to mock data in `src/components/timeline/mock-timeline.ts`.
+  - [ ] Replace `[Lofi Wireframe]` copy/labels with final polished UI and wire to Sean's `/api/timeline` endpoint once ready.
 
-- [ ] **Task 2: Milestone & Rundown Details Modal (`src/components/timeline/TimelineModal.tsx`)**
-  - [ ] Click interaction: Clicking any milestone or rundown node opens a responsive detail modal.
-  - [ ] Display full event/session information: title, description, speaker/facilitator, location, and schedule.
-  - [ ] Modal UX: Accessible backdrop overlay, Esc key close handler, focus management, and mobile-friendly dismiss button.
+- [x] **Task 2: Milestone & Rundown Details Modal (`src/components/timeline/TimelineModal.tsx`) — [DONE]**
+  - [x] Click interaction: Clicking any milestone or rundown node opens a responsive detail modal.
+  - [x] Display full event/session information: title, description, speaker/facilitator, location, and schedule.
+  - [x] Modal UX: Accessible backdrop overlay, Esc key close handler, and mobile-friendly dismiss button.
 
-- [ ] **Task 3: Mock Timeline Data (`src/components/timeline/mock-timeline.ts`)**
-  - [ ] Define mock milestones adhering strictly to `TimelineMilestone` from `src/lib/contracts/timeline.contract.ts` (Baksos, Ziarah, Webinar, YCR).
-  - [ ] Define mock rundown sessions adhering to `RundownSession` from `src/lib/contracts/timeline.contract.ts`.
-  - [ ] Export helper functions/constants to easily toggle or test the D-Day hero expansion state.
+- [x] **Task 3: Mock Timeline Data (`src/components/timeline/mock-timeline.ts`) — [DONE]**
+  - [x] Define mock milestones and rundown sessions adhering strictly to `timeline.contract.ts`.
+  - [x] Export helper functions (`isDDay`, `formatShortDate`, `formatTimeRange`) using `src/lib/constants.ts`.
 
-- [ ] **Task 4: Homepage Assembly (`src/app/(public)/page.tsx`)**
-  - [ ] Mount the Expanding Timeline / D-Day Hero Showcase at the top of the page.
-  - [ ] Embed Dave's `RegistrationForm` (`src/components/registration/RegistrationForm.tsx`) below the timeline hero.
-  - [ ] When on D-Day, ensure the Rundown Showcase takes visual center stage while the registration section reflects secondary status or closed notice.
-  - [ ] Apply "Sunlit Highway" container styling, background rhythm, and mobile responsive padding (`px-4 sm:px-6`).
+- [ ] **Task 4: Homepage Assembly (`src/app/(public)/page.tsx`) — [Lofi Wireframe DONE, Integration & Assets Pending]**
+  - [x] Build lofi wireframe layout mounting `SiteHeader`, `TimelineBar`, journey overview cards, registration preview slot, and `SiteFooter`.
+  - [x] Fix `cacheComponents` `Date.now()` prerender issue cleanly.
+  - [ ] Mount Dave's live `<RegistrationForm />` (`src/components/registration/RegistrationForm.tsx`) in place of the wireframe `#register` placeholder.
+  - [ ] Export official assets from Canva `MASDES_The Highway` (Slides 1 & 12) into `public/brand/` and replace wireframe placeholders.
+  - [ ] Update placeholder copywriting, event dates, and rundown details once confirmed by the committee.
 
-- [ ] **Task 5: Shared Shell, Navbar & Footer (`src/components/layout/`) — [Future / TBD]**
-  - [ ] Build minimal site header/navbar with YCR branding.
-  - [ ] Include active navigation links to `/` (Event Landing) and `/marketplace` (Official Merch Store).
-  - [ ] Build footer with UKM KMK Universitas Ciputra branding, Instagram link, and campus address.
-  - [ ] Ensure tap targets are at least `44x44px` on mobile.
+- [ ] **Task 5: Shared Shell, Navbar & Footer (`src/components/layout/`) — [Minimal Shell DONE, Brand Assets Pending]**
+  - [x] Build `SiteHeader.tsx` and `SiteFooter.tsx` with active navigation links (`/` and `/marketplace`) and `44x44px` mobile tap targets.
+  - [ ] Replace text/initial logo placeholders with official Universitas Ciputra, KMK, and The Highway emblems from Canva `MASDES_The Highway` (Slide 2).
 
 ---
 

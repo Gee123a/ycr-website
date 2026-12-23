@@ -28,8 +28,8 @@ The design follows the official announcement poster for **"Welcome to The Highwa
 | :--- | :--- | :--- |
 | Universitas Ciputra emblem | header (small), footer | Waiting on original file from the design team |
 | KMK emblem | header (small), footer | Waiting on original file |
-| The Highway emblem | header, favicon, e-ticket | Waiting on original file |
-| Forest / road illustration (layered) | landing hero, thank-you screens | Waiting on layered PNG / SVG from the design team |
+| The Highway emblem | header, favicon, e-ticket | Available in Canva `MASDES_The Highway` (Slide 2) — export to `public/brand/` |
+| Forest / road illustration & assets | landing hero, thank-you screens | Available in Canva `MASDES_The Highway` (Slide 1 & 12) — export to `public/brand/` |
 
 - Logo and illustration files go in `public/brand/` (owned by Kenneth). Use SVG for logos and WebP or AVIF for illustrations, sized for phones first (hero ≤ 200 KB at 750 px wide).
 - Never redraw, recolour, stretch or add effects to the emblems. Give them clear space of at least half their height.
@@ -39,36 +39,37 @@ The design follows the official announcement poster for **"Welcome to The Highwa
 
 ## 3. Colour
 
-All colours are **design tokens** (CSS custom properties). Feature code never uses raw hex values. The site follows the phone's light or dark setting automatically.
+All colours are **design tokens** (CSS custom properties) sampled from the official **Canva Master Design (`MASDES_The Highway`, Slide 5)**. Feature code never uses raw hex values. The site stays in bright sunlit light mode (`#FBFDF9`) regardless of device dark mode so the forest palette remains warm and airy.
 
 ### 3.1 Tokens
 
-| Token | Role | Light | Dark |
-| :--- | :--- | :--- | :--- |
-| `--canvas` | Page background | `#FFF8E7` cream | `#1C1A0E` dusk forest |
-| `--surface` | Cards, sheets, inputs | `#FFFDF6` | `#2A2814` |
-| `--surface-raised` | Modals, popovers, cart drawer | `#FFFFFF` | `#34321A` |
-| `--ink` | Main text | `#3B2A14` wood | `#F6EFD8` cream |
-| `--ink-2` | Supporting text | `#6B5A3E` | `#CFC4A0` |
-| `--ink-muted` | Captions, placeholders, metadata | `#7A6A4C` | `#A39A7C` |
-| `--line` | Hairline borders, dividers | `#E8DDBF` | `#3A3720` |
-| `--line-strong` | Input borders, emphasised dividers | `#D9CBA3` | `#55512F` |
-| `--forest` | Brand green: secondary buttons, links, icons, "paid" | `#4F6B16` | `#B5CC5A` |
-| `--forest-ink` | Green text on light tints | `#3E5410` | `#D3E28F` |
-| `--on-forest` | Text on a solid `--forest` fill | `#FFF8E7` | `#1C1A0E` |
-| `--leaf` | Light green decorative fill | `#C9D86A` | `#5E7320` |
-| `--leaf-soft` | Success tint background | `#EEF3D2` | `#2F3A12` |
-| `--sun` | Gold: highlights, "now" markers, display-title fill | `#F2C230` | `#F5C842` |
-| `--sun-soft` | Pending / highlight tint background | `#FBEBB0` | `#4A3D10` |
-| `--road` | Orange: the primary action | `#B5520C` | `#F08A24` |
-| `--road-hover` | Primary action hover / pressed | `#9A440A` | `#F5A04A` |
-| `--on-road` | Text on `--road` | `#FFF8E7` | `#2A1606` |
-| `--wood` | Outlines on display titles, illustration strokes | `#7A4A12` | `#5A3A0C` |
-| `--berry` | Errors and destructive actions **only** | `#B3261E` | `#F2867E` |
-| `--berry-ink` | Error text on `--berry-soft` | `#8C1D17` | `#F2867E` |
-| `--berry-soft` | Error tint background | `#F9DEDB` | `#4A1E1A` |
-| `--lotus` | Rare soft accent (thank-you screens) | `#F6C9D6` | `#E8A9BC` |
-| `--focus` | Keyboard focus ring | `#7A4A12` | `#F5C842` |
+| Token | Role | Value |
+| :--- | :--- | :--- |
+| `--canvas` | Page background | `#FBFDF9` sunlit off-white |
+| `--surface` | Cards, sheets, inputs | `#FFFFFF` |
+| `--surface-raised` | Modals, popovers, cart drawer | `#FFFFFF` |
+| `--ink` | Main text | `#573B26` deep wood |
+| `--ink-2` | Supporting text | `#75563E` |
+| `--ink-muted` | Captions, placeholders, metadata | `#8D745F` |
+| `--line` | Hairline borders, dividers | `#EADFCE` |
+| `--line-strong` | Input borders, emphasised dividers | `#D8C6AD` |
+| `--forest` | Brand pine green: primary highlights, links, icons, "paid" | `#5B9130` |
+| `--forest-ink` | Green text on light tints | `#446E23` |
+| `--on-forest` | Text on a solid `--forest` fill | `#FBFDF9` |
+| `--leaf` | Light lime green decorative fill | `#9EC247` |
+| `--leaf-soft` | Success tint background | `#EEF5DC` |
+| `--sun` | Sunlit gold: highlights, "now" markers, display-title fill (`#FFE662` alt) | `#FFDA6A` |
+| `--sun-soft` | Pending / highlight tint background | `#FFF2C2` |
+| `--road` | Primary CTA button (pine green, matching Canva banners) | `#5B9130` |
+| `--road-hover` | Primary action hover / pressed | `#4A7726` |
+| `--on-road` | Text on `--road` | `#FBFDF9` |
+| `--wood` | Outlines on display titles, earth brown borders | `#895E3D` |
+| `--sand` | Warm sand / peach accent | `#F6CEA3` |
+| `--berry` | Errors and destructive actions **only** | `#B3261E` |
+| `--berry-ink` | Error text on `--berry-soft` | `#8C1D17` |
+| `--berry-soft` | Error tint background | `#F9DEDB` |
+| `--lotus` | Soft pink accent (thank-you screens, decorative flowers) | `#F7CECF` |
+| `--focus` | Keyboard focus ring | `#5B9130` |
 
 ### 3.2 Colour rules
 
