@@ -87,6 +87,12 @@ create policy "Active products are public" on public.products
 create policy "Variants of active products are public" on public.product_variants
   for select using (exists (select 1 from public.products p where p.id = product_id and p.is_active));
 
+-- Supabase no longer grants access to new tables by default, so say it here.
+grant select on public.products, public.product_variants to anon, authenticated;
+grant select, insert, update, delete on
+  public.products, public.product_variants, public.orders, public.order_items, public.payment_logs
+to service_role;
+
 -- Order RPCs ---------------------------------------------------------------
 
 -- p_order keys: order_code, order_type, buyer_name, buyer_email, buyer_whatsapp,
@@ -118,6 +124,7 @@ create function public.register_ycr_group(
 )
 returns uuid
 language plpgsql
+security definer -- writes Sean's tables without depending on their grants; only service_role may call it
 set search_path = ''
 as $$
 declare
@@ -246,6 +253,7 @@ $$;
 create function public.apply_payment_status(p_order_code text, p_reference text, p_status text)
 returns text
 language plpgsql
+security definer -- same reason as register_ycr_group
 set search_path = ''
 as $$
 declare

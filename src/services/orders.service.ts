@@ -8,6 +8,7 @@ import {
   CreateWebinarRegistrationSchema,
   CreateYcrGroupSchema,
   CreateYcrRegistrationSchema,
+  ProductCategorySchema,
   type CreateMarketplaceOrderInput,
   type CreateWebinarRegistrationInput,
   type CreateYcrGroupInput,
@@ -158,7 +159,8 @@ interface ProductRow {
 }
 
 export async function getMarketplaceProducts(category: ProductCategory | null): Promise<ProductSummary[]> {
-  const filter = category ? `&category=eq.${category}` : "";
+  // A server action's argument can be forged, and this query runs with the service key.
+  const filter = category ? `&category=eq.${ProductCategorySchema.parse(category)}` : "";
   const rows = await db<ProductRow[]>(
     "products?select=id,slug,name,category,price_idr,stock_available,image_url,product_variants(label,sort_order)" +
       `&is_active=eq.true&order=sort_order${filter}`,

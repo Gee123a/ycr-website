@@ -13,6 +13,7 @@ create table public.donations (
 
 -- No policies: service role only, like orders.
 alter table public.donations enable row level security;
+grant select, insert, update, delete on public.donations to service_role;
 
 -- p_order: same keys as insert_pending_order (order_type is forced to DONATION).
 -- p_donation keys: campaign, donor_name, is_anonymous, message.
