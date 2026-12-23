@@ -74,6 +74,16 @@ create table public.payment_logs (
 
 create index payment_logs_order_id_idx on public.payment_logs (order_id);
 
+-- 0003 adds this link only when orders already exists, so add it here for databases where 0003 ran first.
+do $$
+begin
+  if to_regclass('public.registrations') is not null
+     and not exists (select 1 from pg_constraint where conname = 'registrations_order_id_fkey') then
+    alter table public.registrations
+      add constraint registrations_order_id_fkey foreign key (order_id) references public.orders (id);
+  end if;
+end $$;
+
 -- RLS: the catalog is public; orders and logs have no policies, so only the service role reaches them.
 alter table public.products enable row level security;
 alter table public.product_variants enable row level security;
