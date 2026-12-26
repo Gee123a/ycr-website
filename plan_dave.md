@@ -112,9 +112,10 @@
   - [x] On QR scan: Send `ticket_code` to verification service / mock check-in (`mock-check-in.ts`).
   - [x] Visual & audio feedback: Green card for valid ticket, Red alert for duplicate scan (`ALREADY_CHECKED_IN`).
 
-- [ ] **Task 8: Backend Integration & Production Wiring (Blocked on Sean & Keane)**
-  - [ ] Swap `mock-registration.ts`, `mock-products.ts`, `mock-checkout.ts`, `mock-dashboard.ts`, and `mock-check-in.ts` to live Server Actions / Supabase queries.
-  - [ ] Replace custom event preview in `src/components/marketplace/order-status.ts` with scoped Supabase Realtime + HTTP polling fallback (`PAID` / `EXPIRED`).
+- [ ] **Task 8: Backend Integration & WhatsApp Ticket Claim (Branch `feat/fe-dave-backend-wiring` Ready)**
+  - [ ] Review & merge `origin/feat/fe-dave-backend-wiring` (`a7e995b`) into `main` (check diffs on `0002`/`0005` first).
+  - [ ] Verify `mock-*.ts` replacements and scoped Supabase Realtime + HTTP polling fallback in `order-status.ts`.
+  - [ ] On `PaymentModal` `PAID` view for `EVENT_TICKET`: add **"Claim QR Ticket on WhatsApp"** link (`https://wa.me/${COMMITTEE_WHATSAPP_NUMBER}?text=CLAIM%20${orderCode}` using `src/lib/constants.ts`) **plus** an in-app QR display fallback in case the bot is offline.
   - [ ] Ensure static merch/event images live in `public/` (not Supabase Storage) to preserve free-tier egress.
 
 ---

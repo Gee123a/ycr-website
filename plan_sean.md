@@ -22,9 +22,10 @@
 - `supabase/migrations/0003_rls_and_rpcs.sql`
 - `supabase/migrations/0004_event_timeline.sql`
 - `supabase/migrations/0006_event_rundown.sql`
+- `supabase/migrations/0007_whatsapp_delivery.sql`
 - `supabase/seed.sql`
 - `src/lib/supabase/` (`client.ts`, `server.ts`, `admin.ts`)
-- `src/middleware.ts` (Admin auth guard)
+- `src/proxy.ts` (Admin auth guard — Next.js 16)
 - `src/app/api/timeline/route.ts` (Timeline API endpoint)
 - `src/services/events.service.ts`
 - `src/services/registrations.service.ts`
@@ -48,47 +49,29 @@
 
 ## 2. Step-by-Step Task Checklist
 
-- [ ] **Task 1: Supabase SSR Clients & Auth Middleware (`src/lib/supabase/`, `src/middleware.ts`)**
-  - [ ] Implement `client.ts` using `createBrowserClient` from `@supabase/ssr`.
-  - [ ] Implement `server.ts` using `createServerClient` with Next.js cookie store forwarding.
-  - [ ] Implement `admin.ts` using `SUPABASE_SERVICE_ROLE_KEY` strictly for secure backend routines.
-  - [ ] Implement `src/middleware.ts` protecting `/admin/**` routes, redirecting unauthenticated users to `/admin/login`.
+> **PR #2 merged on `main` (`ec5c3ca`)** — core schema, RLS, check-in RPC, Supabase clients, admin guard (`src/proxy.ts`), `/admin/login`, `admin.service.ts`, and `registrations.service.ts` are done.
 
-- [ ] **Task 2: Events & Tickets Migration (`0001_events_and_tickets.sql`)**
-  - [ ] Create `events` table (`id`, `slug`, `title`, `description`, `event_date`, `venue`, `banner_url`, `is_active`).
-  - [ ] Create `ticket_tiers` table (`id`, `event_id`, `name`, `price_idr`, `quota_total`, `quota_sold`) supporting Webinar (Rp 50.000) and YCR (Rp 150.000).
-  - [ ] Create `registrations` table (`id`, `event_id`, `ticket_tier_id`, `order_id`, `full_name`, `email`, `whatsapp`, `nim_or_institution`, `ticket_code`, `checkin_status`, `checked_in_at`):
-    - Note: `nim_or_institution` column is optional / nullable (`TEXT NULL`).
-  - [ ] Add B-tree indexes on `events(slug)`, `registrations(ticket_code)`, and `registrations(email)`.
+- [x] **Task 1: Supabase SSR Clients & Auth Guard (`src/lib/supabase/`, `src/proxy.ts`, `/admin/login`) — [DONE]**
+  - [x] `client.ts`, `server.ts`, `admin.ts`, `src/proxy.ts` protecting `/admin/**`, and `/admin/login` page + action.
 
-- [ ] **Task 3: Row Level Security & Atomic RPCs (`0003_rls_and_rpcs.sql`)**
-  - [ ] Enable RLS on `events`, `ticket_tiers`, `registrations`.
-  - [ ] Public read access for active events and ticket tiers.
-  - [ ] Write a PostgreSQL transactional RPC `register_participant`:
-    - Row-lock `ticket_tiers` using `SELECT ... FOR UPDATE`.
-    - Verify `quota_sold < quota_total`.
-    - Atomically increment `quota_sold = quota_sold + 1`.
-    - Insert registration with unique cryptographically random `ticket_code`.
-  - [ ] Write check-in RPC `verify_and_checkin_ticket(p_ticket_code)`:
-    - Atomically check if `ticket_code` exists and `checkin_status == 'UNCHECKED'`.
-    - If valid: update `checkin_status = 'CHECKED_IN'` and set `checked_in_at = NOW()`.
-    - If already checked in: return structured error `ALREADY_CHECKED_IN`.
+- [x] **Task 2: Events & Tickets Migration (`0001_events_and_tickets.sql`) — [DONE]**
+  - [x] `events`, `ticket_tiers`, and `registrations` tables with optional `nim_or_institution` and `ticket_code` unique index.
 
-- [ ] **Task 4: Timeline & Rundown Migrations (`0004_event_timeline.sql`, `0006_event_rundown.sql`)**
-  - [ ] Create `event_milestones` table (`id`, `event_id`, `title`, `description`, `starts_at`, `ends_at`, `sort_order`, `is_published`).
-  - [ ] Create `event_sessions` table (`id`, `event_id`, `title`, `speaker`, `location`, `starts_at`, `ends_at`, `sort_order`, `is_published`) to supply data for Ken's expanded D-Day hero stage.
-  - [ ] Seed milestone data for Baksos, Ziarah, Webinar, YCR.
-  - [ ] Seed full session rundown data for YCR event day.
+- [x] **Task 3: Row Level Security & Check-In RPC (`0003_rls_and_rpcs.sql`) — [DONE]**
+  - [x] RLS policies + atomic `verify_and_checkin_ticket(p_ticket_code)` RPC (`UNCHECKED` → `CHECKED_IN`, returns `ALREADY_CHECKED_IN` / `NOT_FOUND`).
+
+- [x] **Task 4: Timeline & Rundown Migrations (`0004_event_timeline.sql`, `0006_event_rundown.sql`) — [DONE]**
+  - [x] `event_milestones` and `event_sessions` tables created.
 
 - [ ] **Task 5: Timeline Data API Route & Service (`src/app/api/timeline/route.ts`, `src/services/timeline.service.ts`)**
   - [ ] Implement `src/services/timeline.service.ts` to query chronological milestones and rundown sessions from Supabase.
-  - [ ] Implement `src/app/api/timeline/route.ts` (`GET /api/timeline`) returning payload formatted according to `EventTimelineResponse` (`eventSlug`, `milestones`, `rundown`).
-  - [ ] Ensure milestones return correct chronological status (`PAST`, `NOW`, `UPCOMING`) and rundown sessions include start/end times, speakers, and locations for the D-Day hero centerpiece.
+  - [ ] Implement `src/app/api/timeline/route.ts` (`GET /api/timeline`) returning `EventTimelineResponse` (cache with `revalidate = 60`s).
 
-- [ ] **Task 6: Server Action & Admin Services (`src/services/`)**
-  - [ ] `events.service.ts`: Query active events, ticket tiers, and remaining quotas.
-  - [ ] `registrations.service.ts`: Wrap `register_participant` and `verify_and_checkin_ticket`.
-  - [ ] `admin.service.ts`: Aggregate dashboard KPIs and generate CSV export query.
+- [x] **Task 6: Core Admin & Registration Services (`src/services/`) — [DONE]**
+  - [x] `registrations.service.ts` (wraps `verify_and_checkin_ticket`) and `admin.service.ts` (dashboard KPIs/tables).
+
+- [ ] **Task 7: WhatsApp Delivery Column (`0007_whatsapp_delivery.sql`)**
+  - [ ] Add nullable `whatsapp_sent_at timestamptz` column to `public.registrations` for Keane's `whatsapp-bot/` delivery tracking.
 
 ---
 

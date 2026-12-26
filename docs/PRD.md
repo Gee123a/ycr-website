@@ -101,7 +101,11 @@ Build a streamlined, mobile-first web platform (`*.site`) for UKM KMK Universita
 - **Server-to-Server Webhook (`POST /api/webhooks/payment`)**:
   - Verifies cryptographic HMAC-SHA256 signature from the payment gateway.
   - Transitions order/registration status from `PENDING` $\rightarrow$ `PAID` | `EXPIRED` | `FAILED`.
-  - On `PAID`, marks all registered members as confirmed and generates scannable ticket codes.
+  - On `PAID`, marks all registered members as confirmed and generates scannable `TKT-<16-HEX>` ticket codes.
+- **WhatsApp Ticket Delivery (`whatsapp-bot/` — Baileys)**:
+  - On `PAID`, `PaymentModal` shows a **"Claim QR Ticket on WhatsApp"** link (`wa.me`) pre-filled with `CLAIM <ORDER_CODE>`.
+  - After the user sends that message, the Baileys bot verifies `PAID` status + sender phone number and replies with unique QR ticket PNG(s) (one per member for YCR groups), compatible with `/admin/scan`.
+  - **Fallback**: QR ticket remains viewable in-app inside `PaymentModal` in case the WhatsApp bot is offline.
 
 ### Module E: Committee Admin & Gate Scanner (`Owner: Dave [FE] + Sean/Keane [BE]`)
 *(Dave's implementation is complete and preserved as-is).*

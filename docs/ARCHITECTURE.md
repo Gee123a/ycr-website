@@ -31,6 +31,10 @@ flowchart LR
         QRIS["QRIS / Virtual Account"]
     end
 
+    subgraph WABot["WhatsApp Ticket Bot (whatsapp-bot/)"]
+        Baileys["Baileys Node Worker (Keane)\nPersistent Process — Not Vercel"]
+    end
+
     FE_Public --> RSC
     FE_Market --> RSC
     FE_Admin --> RSC
@@ -40,8 +44,11 @@ flowchart LR
     FE_Public --> TimelineAPI
     RSC -->|"1. Create Registration / Merch Order"| QRIS
     QRIS -->|"2. Server Webhook (HMAC)"| Webhook
-    Webhook -->|"3. Service Role Update"| DB
+    Webhook -->|"3. Service Role Update + ticket_code"| DB
     DB -->|"4. Broadcast PAID"| RT
+    FE_Public -->|"5. wa.me?text=CLAIM <ORDER_CODE>"| Baileys
+    Baileys -->|"6. Verify PAID & phone, read ticket_code"| DB
+    Baileys -->|"7. Reply QR PNG(s)"| FE_Public
 ```
 
 ---
@@ -68,9 +75,14 @@ flowchart LR
 │       ├── 0003_rls_and_rpcs.sql             # [Sean]  events/registrations RLS + RPCs
 │       ├── 0004_event_timeline.sql           # [Sean]  event_milestones
 │       ├── 0005_donations.sql                # [Keane] donations + DONATION order type (backend)
-│       └── 0006_event_rundown.sql            # [Sean]  event_sessions (D-Day rundown)
+│       ├── 0006_event_rundown.sql            # [Sean]  event_sessions (D-Day rundown)
+│       └── 0007_whatsapp_delivery.sql        # [Sean]  whatsapp_sent_at on registrations
+├── whatsapp-bot/                      # [Keane] Standalone Node worker (@whiskeysockets/baileys + qrcode)
+│   ├── index.ts                       # Inbound CLAIM <ORDER_CODE> handler -> reply QR PNG(s)
+│   ├── package.json                   # Own deps; deploy separately (VPS / Railway / Fly.io)
+│   └── .env.example                   # SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, auth dir
 └── src/
-    ├── middleware.ts                  # [Sean] Protects /admin with Supabase Auth
+    ├── proxy.ts                       # [Sean] Protects /admin with Supabase Auth (Next.js 16)
     ├── types/
     │   └── database.types.ts          # [shared, generated] `npm run db:types` only
     ├── lib/
@@ -149,6 +161,11 @@ export const PRICE_YCR_INDIVIDUAL_IDR = 150_000;
  */
 export const DISCOUNT_TIER_5 = 0.10;   // 10% discount for 5–9 participants
 export const DISCOUNT_TIER_10 = 0.20;  // 20% discount for 10+ participants
+
+/**
+ * Dedicated committee WhatsApp number for ticket claim bot (628... format, no +).
+ */
+export const COMMITTEE_WHATSAPP_NUMBER = "6280000000000";
 ```
 
 ---
@@ -195,9 +212,10 @@ erDiagram
         text whatsapp
         text nim_or_institution "nullable / optional"
         text registration_type "INDIVIDUAL | GROUP"
-        text ticket_code UK "Signed QR check-in token"
+        text ticket_code UK "TKT-<16-HEX> QR check-in token"
         text checkin_status "UNCHECKED | CHECKED_IN"
         timestamptz checked_in_at
+        timestamptz whatsapp_sent_at "nullable"
         timestamptz created_at
     }
 
@@ -391,6 +409,19 @@ export const CreateDonationSchema = z.object({
 });
 export type CreateDonationInput = z.infer<typeof CreateDonationSchema>;
 ```
+
+### 5.6 WhatsApp Ticket Claim Flow (`whatsapp-bot/` — Baileys)
+- **Trigger**: After `orders.payment_status === 'PAID'`, `PaymentModal` shows a **"Claim QR Ticket on WhatsApp"** link:
+  `https://wa.me/${COMMITTEE_WHATSAPP_NUMBER}?text=CLAIM%20${orderCode}`
+- **Why inbound-only**: User initiates the chat first, lowering ban risk vs cold blasting. Still use a **dedicated committee SIM** (unofficial API violates WhatsApp ToS).
+- **Deployment**: Persistent Node.js worker in `whatsapp-bot/` (VPS / Railway / Fly.io / always-on laptop with PM2 or Docker). **Cannot run on Vercel serverless.**
+- **Verification & Reply**:
+  1. Parse `CLAIM <ORDER_CODE>` from incoming message.
+  2. Query Supabase (`service_role`): confirm `orders.payment_status === 'PAID'` **and** sender JID phone matches `orders.buyer_whatsapp` (normalized to `628...`) or a participant's `registrations.whatsapp`.
+  3. For each matching row in `registrations` (handles both individual Webinar/YCR and multi-person YCR groups), generate a PNG QR buffer encoding the **exact** `ticket_code` (`TKT-<16-HEX>`).
+  4. Reply with the labeled QR image(s) (`full_name`, event, tier) and set `whatsapp_sent_at = now()`.
+- **Scanner compatibility**: Zero changes needed — `/admin/scan` calls `verify_and_checkin_ticket(p_ticket_code)` directly.
+- **Fallback**: `PaymentModal` always shows/links the QR in-app on `PAID` so attendees are never stranded if the bot disconnects.
 
 ---
 

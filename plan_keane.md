@@ -24,6 +24,7 @@
 - `src/services/payments.service.ts`
 - `src/services/donations.service.ts`
 - `src/app/api/webhooks/payment/route.ts`
+- `whatsapp-bot/` (`index.ts`, `package.json`, `.env.example`)
 
 ### Strictly Forbidden (DO NOT READ OR MODIFY)
 - `src/app/(public)/**`, `src/app/marketplace/**`, `src/app/admin/**` *(Owned by Ken & Dave)*
@@ -42,43 +43,29 @@
 
 ## 2. Step-by-Step Task Checklist
 
-> **Current Status**: Initial implementation exists on unmerged branch `feat/be-keane-orders-payments` (`0002_marketplace_and_orders.sql`, `orders.service.ts`, `payments.service.ts`, `api/webhooks/payment/route.ts`, `0005_donations.sql`, `donations.service.ts`). Pending PR review, merge to `main`, Sean's `0001` base migration, and live Tripay merchant credentials.
+> **PR #3 merged on `main` (`7ea0990`)** — `0002`, `0005`, `orders.service.ts`, `payments.service.ts`, `donations.service.ts`, and `POST /api/webhooks/payment` are in `main`. Remaining work: live Tripay credentials and the Baileys WhatsApp ticket bot.
 
-- [ ] **Task 1: Orders & Payment Logs Migration (`0002_marketplace_and_orders.sql`)**
-  - [ ] Create `orders` table (`id`, `order_code`, `order_type`, `buyer_name`, `buyer_email`, `buyer_whatsapp`, `amount_subtotal_idr`, `amount_discount_idr`, `amount_total_idr`, `payment_method`, `payment_reference`, `payment_qr_or_va`, `payment_status`, `expires_at`, `paid_at`).
-  - [ ] Create `order_items` table (`id`, `order_id`, `product_id`, `variant_label`, `quantity`, `unit_price_idr`).
-  - [ ] Create `payment_logs` table (`id`, `order_id`, `raw_payload`, `signature_header`, `is_valid_signature`, `received_at`).
-  - [ ] Create `products` and `product_variants` tables to power the official merchandise store (`/marketplace`).
-  - [ ] Enable RLS on all tables with `service_role` write lock on payment fields.
+- [x] **Task 1: Orders & Payment Logs Migration (`0002_marketplace_and_orders.sql`) — [DONE]**
+  - [x] `orders`, `order_items`, `payment_logs`, `products`, RLS, and `TKT-<16-HEX>` `ticket_code` generation on payment confirmation.
 
-- [ ] **Task 2: Payment Contract & Gateway Client (`src/lib/contracts/payments.contract.ts`, `src/services/payments.service.ts`)**
-  - [ ] Maintain `src/lib/contracts/payments.contract.ts` with `CheckoutSessionResponse` (payment URL, QR string, VA number, expiration timestamp).
-  - [ ] Implement Tripay / Midtrans Snap API client in `src/services/payments.service.ts`.
-  - [ ] Handle checkout session creation for:
-    - **Webinar Registration**: `PRICE_WEBINAR_IDR` (Rp 50.000).
-    - **YCR Registration**: Individual (`PRICE_YCR_INDIVIDUAL_IDR` = Rp 150.000) and Group (volume discounts: 5–9 pax 10% off, 10+ pax 20% off from `src/lib/constants.ts`).
-    - **Official Merchandise**: itemized cart total from `/marketplace`.
-  - [ ] Generate dynamic QRIS QR strings and Virtual Account numbers.
-  - [ ] Return unified `CheckoutSessionResponse`.
+- [x] **Task 2: Payment Contract & Tripay Client (`src/lib/contracts/payments.contract.ts`, `src/services/payments.service.ts`) — [DONE, Sandbox/Keys Pending]**
+  - [x] Tripay closed-payment client, HMAC signing, server-side pricing from `src/lib/constants.ts`, and `payments.test.mjs`.
+  - [ ] Wire live Tripay merchant keys (`PAYMENT_GATEWAY_API_KEY`, `PAYMENT_GATEWAY_PRIVATE_KEY`, `PAYMENT_GATEWAY_MERCHANT_CODE`) before launch.
 
-- [ ] **Task 3: Atomic Group Registration RPC (`register_ycr_group`)**
-  - [ ] Implement PostgreSQL RPC function `register_ycr_group`:
-    - Locks `ticket_tiers` row using `SELECT ... FOR UPDATE`.
-    - Verifies quota availability for the group size.
-    - Server-side validates tiered pricing against `src/lib/constants.ts` to prevent frontend price tampering.
-    - Inserts `orders` record and creates corresponding `registrations` records with `checkin_status = 'UNCHECKED'`.
+- [x] **Task 3: Orders Engine & Group Registration (`src/services/orders.service.ts`) — [DONE]**
+  - [x] Server-validated order creation for Webinar, YCR individual/group, and marketplace.
 
-- [ ] **Task 4: Idempotent Payment Webhook (`POST /api/webhooks/payment/route.ts`)**
-  - [ ] Extract raw request body and signature header (`X-Callback-Signature` / `signature_key`).
-  - [ ] Verify cryptographic HMAC-SHA256 signature against `PAYMENT_GATEWAY_PRIVATE_KEY`.
-  - [ ] Log every attempt to `payment_logs` table.
-  - [ ] **Idempotency Guard**: If `order.payment_status === 'PAID'`, return `200 OK` immediately.
-  - [ ] On `PAID`: Update `orders.payment_status = 'PAID'`, set `paid_at = NOW()`.
-  - [ ] If `order_type === 'EVENT_TICKET'`: Activate participant registration and trigger ticket QR code generation.
-  - [ ] If `order_type === 'MARKETPLACE'`: Deduct inventory stock and mark order as confirmed.
+- [x] **Task 4: Idempotent Payment Webhook (`POST /api/webhooks/payment/route.ts`) — [DONE]**
+  - [x] HMAC-SHA256 verification and idempotent `PAID` handling.
 
-- [ ] **Task 5: Backend Donations (`supabase/migrations/0005_donations.sql`, `src/services/donations.service.ts`)**
-  - [ ] Retain donation table migration and backend service in codebase for Keane's backend engineering (public donations will eventually be routed through the marketplace checkout flow).
+- [x] **Task 5: Backend Donations (`supabase/migrations/0005_donations.sql`, `src/services/donations.service.ts`) — [DONE]**
+  - [x] Retained in codebase for backend use (no standalone `/donate` page).
+
+- [ ] **Task 6: Baileys WhatsApp Ticket Bot (`whatsapp-bot/`)**
+  - [ ] Minimal persistent Node worker using `@whiskeysockets/baileys` + `qrcode` (deploy separately from Vercel on VPS / Railway / Fly.io / PM2 with a dedicated committee SIM).
+  - [ ] Listen for inbound `CLAIM <ORDER_CODE>` messages (user clicks `wa.me` link first — never cold-blast).
+  - [ ] Verify `orders.payment_status === 'PAID'` in Supabase (`service_role`) **and** sender phone matches `orders.buyer_whatsapp` (normalized `628...`) or a participant's `registrations.whatsapp`.
+  - [ ] Generate PNG QR buffer(s) encoding each row's exact `registrations.ticket_code` (`TKT-<16-HEX>`), reply with labeled image(s) (all members for YCR groups), and set `whatsapp_sent_at = now()`.
 
 ---
 

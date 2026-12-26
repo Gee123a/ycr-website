@@ -13,6 +13,7 @@
 | **Realtime Engine** | **Supabase Realtime** | Scoped strictly to open `PaymentModal` (200 concurrent limit; HTTP polling fallback) | **Dave** & **Keane** |
 | **Static Assets & Media** | **Next.js `public/` (Vercel CDN)** | Event posters, brand emblems, merch photos (avoids Supabase Egress/Storage usage) | **Ken** & **Dave** |
 | **Hosting & Deployment** | **Vercel (Hobby / Free Tier)** | Auto-deploy from `main`, 100 GB/mo bandwidth, HTTPS + custom domain | **Gee** |
+| **WhatsApp Ticket Bot** | **`@whiskeysockets/baileys` + `qrcode`** | Unofficial WA WebSocket worker in `whatsapp-bot/` (persistent Node host, **not** Vercel; dedicated SIM, inbound `CLAIM <ORDER_CODE>` only) | **Keane** |
 | **Payment Gateway** | **Tripay / Midtrans Snap** | QRIS (0.7% MDR) & Virtual Accounts + HMAC Webhook | **Keane** |
 | **QR Ticket Engine** | **`qrcode.react` + `html5-qrcode`** | Scannable QR generation + Mobile Camera Gate Scanner (`/admin/scan`) | **Ken** & **Dave** |
 
