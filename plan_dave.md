@@ -17,7 +17,7 @@
   5. Committee Admin dashboard (`/admin`) — **[x] DONE (UI + Mock)**.
   6. Mobile Camera QR Gate Scanner (`/admin/scan`) — **[x] DONE (UI + Mock)**.
   7. Official Marketplace Catalog, Cart Drawer, and Payment Modal (`/marketplace`) — **[x] DONE (UI + Mock, Active & Retained)**.
-  8. Backend Wiring: Swap mock handlers in registration, marketplace, payment modal (`order-status.ts`), admin, and gate scanner to live Supabase + Tripay once Sean & Keane merge — **[ ] Pending**.
+  8. Backend Wiring & HEART Manual Transfer: PR #2 & PR #3 are merged on `main`; swap mock handlers to live Supabase + Tripay (YCR & `/marketplace`), convert `WebinarForm.tsx` to HEART manual transfer + proof upload, and add YCR WhatsApp QR claim — **[ ] Pending**.
 
 ### Allowed Files & Directories (READ & WRITE)
 - `src/lib/contracts/registration.contract.ts`
@@ -27,8 +27,6 @@
 - `src/components/marketplace/` (Active, retained merch catalog, CartDrawer, PaymentModal)
 - `src/app/admin/` (Completed admin dashboard)
 - `src/components/admin/` (Completed admin components)
-- `src/app/donate/` *(Marked for deletion)*
-- `src/components/donation/` *(Marked for deletion)*
 
 ### Strictly Forbidden (DO NOT READ OR MODIFY)
 - `src/app/(public)/**`, `src/components/timeline/**`, `src/components/layout/**` *(Owned by Ken)*
@@ -46,7 +44,7 @@
 
 ## 2. Step-by-Step Task Checklist
 
-- [x] **Task 1: Registration Zod Contract (`src/lib/contracts/registration.contract.ts`) — [DONE]**
+- [x] **Task 1: Registration Zod Contract (`src/lib/contracts/registration.contract.ts`) — [DONE; updated for HEART in Task 8]**
   - [x] Define and export `MemberSchema` with optional `nimOrInstitution`:
     ```ts
     import { z } from 'zod';
@@ -114,7 +112,8 @@
 
 - [ ] **Task 8: Backend Integration, HEART Manual Transfer & YCR WhatsApp Claim**
   - [ ] Review & merge `origin/feat/fe-dave-backend-wiring` (`a7e995b`) into `main` (check diffs on `0002`/`0005` first).
-  - [ ] **Update `src/lib/constants.ts` (placeholders)**: push `YCR_OPENS_AT` to a future date (so **HEART** shows first now) and add `HEART_BANK_NAME`, `HEART_BANK_ACCOUNT`, `HEART_BANK_HOLDER`, `HEART_WHATSAPP_GROUP_URL`, `CP_WHATSAPP_NUMBER`.
+  - [ ] **Update `src/lib/constants.ts` (placeholders — coordinate with Gee)**: push `YCR_OPENS_AT` to a future date (so **HEART** shows first now) and add `HEART_BANK_NAME`, `HEART_BANK_ACCOUNT`, `HEART_BANK_HOLDER`, `HEART_WHATSAPP_GROUP_URL`, `CP_WHATSAPP_NUMBER`.
+  - [ ] **Update `src/lib/contracts/registration.contract.ts`**: add `CreateHeartRegistrationSchema` (`member`, optional `referralSource`, `paymentProofPath` — no `paymentMethod`) for HEART manual transfer.
   - [ ] **Update `WebinarForm.tsx` → HEART Manual Transfer (Individual Only, No Payment Gateway)**:
     - Rename UI copy from Webinar → **HEART**.
     - Add optional single text field `referralSource` (`"Tahu HEART dari siapa? (Nama & Divisi panitia / sumber lain)"`).

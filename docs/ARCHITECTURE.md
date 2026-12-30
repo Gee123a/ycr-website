@@ -9,44 +9,51 @@
 ```mermaid
 flowchart LR
     subgraph Client["Client Browser (85%+ Mobile)"]
-        FE_Public["Next.js Homepage (/)\n• Expanding Timeline Bar / D-Day Hero (Ken)\n• Context-Aware Paid Reg Form (Dave)"]
-        FE_Market["Next.js Marketplace (/marketplace)\n• Official Merch Catalog & Cart (Dave - Retained)"]
-        FE_Admin["Next.js Admin & Scanner (/admin, /admin/scan)\n(Dave - Complete)"]
+        FE_Public["Next.js Homepage (/)\n• Expanding Timeline Bar / D-Day Hero (Ken)\n• Context-Aware Reg Form: HEART Manual / YCR Tripay (Dave)\n• Floating CP Button (Ken)"]
+        FE_Market["Next.js Marketplace (/marketplace)\n• Official Merch Catalog & Cart (Dave)\n• Floating CP Button (Ken)"]
+        FE_Admin["Next.js Admin & Scanner (/admin, /admin/scan)\n(Dave — view-only for HEART proofs)"]
     end
 
     subgraph NextServer["Next.js App Router Server"]
         RSC["Server Components & Server Actions\n(Sean & Keane)"]
         TimelineAPI["GET /api/timeline\n(Sean)"]
         Webhook["POST /api/webhooks/payment\nHMAC Signature Verifier (Keane)"]
-        Constants["src/lib/constants.ts\nDates & Pricing Source of Truth"]
+        Constants["src/lib/constants.ts\nDates, Pricing & Contact Source of Truth"]
     end
 
     subgraph Supabase["Supabase Backend (Sean & Keane)"]
         DB[("PostgreSQL + RLS\nAtomic RPCs")]
+        Storage["Private Storage\npayment-proofs (HEART)"]
         Auth["Supabase Auth\n(Committee Admin)"]
-        RT["Supabase Realtime\n(Payment & Order Stream)"]
+        RT["Supabase Realtime\n(YCR & Merch Payment Stream)"]
     end
 
-    subgraph PG["Payment Gateway (Tripay / Midtrans)"]
+    subgraph PG["Payment Gateway (Tripay — YCR & Merch)"]
         QRIS["QRIS / Virtual Account"]
     end
 
+    subgraph Sheets["Realtime Spreadsheet (HEART)"]
+        GSheet["Google Sheets Webhook\nsheets.service.ts (Keane)"]
+    end
+
     subgraph WABot["WhatsApp Ticket Bot (whatsapp-bot/)"]
-        Baileys["Baileys Node Worker (Keane)\nPersistent Process — Not Vercel"]
+        Baileys["Baileys Node Worker (Keane)\nDigitalOcean $4/mo Droplet SGP1 — YCR only"]
     end
 
     FE_Public --> RSC
+    FE_Public -->|"HEART proof (.jpg/.jpeg/.png/.pdf <=5MB)"| Storage
     FE_Market --> RSC
     FE_Admin --> RSC
     RSC --> DB
+    RSC -->|"HEART auto-append row"| GSheet
     FE_Public <--> RT
     FE_Market <--> RT
     FE_Public --> TimelineAPI
-    RSC -->|"1. Create Registration / Merch Order"| QRIS
+    RSC -->|"1. Create YCR / Merch Order"| QRIS
     QRIS -->|"2. Server Webhook (HMAC)"| Webhook
     Webhook -->|"3. Service Role Update + ticket_code"| DB
     DB -->|"4. Broadcast PAID"| RT
-    FE_Public -->|"5. wa.me?text=CLAIM <ORDER_CODE>"| Baileys
+    FE_Public -->|"5. wa.me?text=CLAIM <ORDER_CODE> (YCR only)"| Baileys
     Baileys -->|"6. Verify PAID & phone, read ticket_code"| DB
     Baileys -->|"7. Reply QR PNG(s)"| FE_Public
 ```
@@ -90,7 +97,7 @@ flowchart LR
     │   ├── contracts/                 # [SHARED CONTRACT LAYER — Read before coding]
     │   │   ├── index.ts               # Re-exports active contracts
     │   │   ├── common.contract.ts     # Shared field schemas (WhatsApp, payment methods)
-    │   │   ├── registration.contract.ts # [NEW] Dave ↔ Sean/Keane (Webinar, YCR Indiv/Group — Both Paid)
+    │   │   ├── registration.contract.ts # Dave ↔ Sean/Keane (HEART manual transfer, YCR Indiv/Group Tripay)
     │   │   ├── timeline.contract.ts   # Ken ↔ Sean (Milestones & D-Day Rundown)
     │   │   ├── admin.contract.ts      # Dave ↔ Sean (Dashboard KPIs & reporting)
     │   │   ├── marketplace.contract.ts# Dave ↔ Keane (Merch products, variants, orders)
@@ -107,10 +114,11 @@ flowchart LR
     │   ├── admin.service.ts           # [Sean]  Dashboard KPIs & CSV export queries
     │   ├── orders.service.ts          # [Keane] Orders creation & pricing verification
     │   ├── donations.service.ts       # [Keane] Backend donation service (external use)
-    │   └── payments.service.ts        # [Keane] Tripay/Midtrans invoice & HMAC verify
+    │   ├── payments.service.ts        # [Keane] Tripay/Midtrans invoice & HMAC verify (YCR & Merch)
+    │   └── sheets.service.ts          # [Keane] Realtime Google Sheets sync (HEART transfers)
     ├── components/
     │   ├── ui/                        # [Ken]  Shared shadcn/ui primitives
-    │   ├── layout/                    # [Ken]  Root layout, sticky header container, footer
+    │   ├── layout/                    # [Ken]  Root layout, SiteHeader, SiteFooter, FloatingCpButton
     │   ├── timeline/                  # [Ken]  TimelineBar.tsx, TimelineModal.tsx, D-Day Rundown Hero, mock-timeline.ts
     │   ├── registration/              # [Dave] Context-aware form (RegistrationForm, WebinarForm, YcrForm, PriceSummary)
     │   ├── marketplace/               # [Dave] Active merch components (CartDrawer, ProductGrid, PaymentModal) — Complete
@@ -146,8 +154,8 @@ To avoid drift and magical hardcoded numbers between frontend forms and backend 
 /**
  * Event Date Boundaries
  */
-export const YCR_OPENS_AT = new Date('2027-02-01T00:00:00+07:00'); // future placeholder so HEART shows first
-export const YCR_DATE_MIDNIGHT = new Date('2027-03-15T00:00:00+07:00');
+export const YCR_OPENS_AT = Date.parse('2027-02-01T00:00:00+07:00'); // future placeholder so HEART shows first
+export const YCR_DATE_MIDNIGHT = Date.parse('2027-03-15T00:00:00+07:00');
 
 /**
  * Base Event Pricing (in IDR)
@@ -200,7 +208,7 @@ erDiagram
     TICKET_TIERS {
         uuid id PK
         uuid event_id FK
-        text name "Webinar | YCR Standard | YCR Group"
+        text name "HEART | YCR Standard | YCR Group"
         integer price_idr "50000 | 150000"
         integer quota_total
         integer quota_sold
@@ -228,7 +236,7 @@ erDiagram
     EVENT_MILESTONES {
         uuid id PK
         uuid event_id FK
-        text title "e.g. Baksos, Ziarah, Webinar, YCR"
+        text title "e.g. Baksos, Ziarah, HEART, YCR"
         text description
         timestamptz starts_at
         timestamptz ends_at "nullable"
@@ -258,7 +266,7 @@ erDiagram
         integer amount_subtotal_idr
         integer amount_discount_idr
         integer amount_total_idr
-        text payment_method "QRIS | BCAVA | BRIVA | BNIVA | MANDIRIVA"
+        text payment_method "QRIS | BCAVA | BRIVA | BNIVA | MANDIRIVA | MANUAL_TRANSFER (HEART)"
         text payment_reference UK "Gateway reference ID"
         text payment_qr_or_va "QR URL or VA number"
         text payment_status "PENDING | PAID | EXPIRED | FAILED"
@@ -347,7 +355,7 @@ export type CreateYcrGroupInput = z.infer<typeof CreateYcrGroupSchema>;
 ```typescript
 export interface TimelineMilestone {
   id: string;
-  title: string;             // e.g. "Baksos", "Ziarah", "Webinar", "YCR"
+  title: string;             // e.g. "Baksos", "Ziarah", "HEART", "YCR"
   description: string | null; // Venue, short context
   startsAt: string;          // ISO8601
   endsAt: string | null;     // ISO8601
@@ -381,7 +389,7 @@ export interface EventTimelineResponse {
   - The registration form steps down into a secondary role below the rundown (or displays "Registration Closed / Today's Live Event").
 
 ### 5.4 Checkout & Payment Response (`src/lib/contracts/payments.contract.ts`)
-Both Webinar and YCR are paid events, triggering a checkout session:
+YCR registrations and marketplace orders trigger a Tripay checkout session *(HEART uses manual bank transfer, not Tripay)*:
 
 ```typescript
 export interface CheckoutSessionResponse {
@@ -433,8 +441,8 @@ export type CreateDonationInput = z.infer<typeof CreateDonationSchema>;
 ### 5.7 HEART Manual Transfer, Realtime Google Sheet Sync & Floating CP Button
 - **Manual Transfer & Proof Upload**: HEART skips Tripay. The form displays `HEART_BANK_NAME`, `HEART_BANK_ACCOUNT` (+ 1-click Copy), and `HEART_BANK_HOLDER`. Visitors upload proof (`.jpg`, `.jpeg`, `.png`, `.pdf` only, max 5 MB) to private Supabase Storage bucket `payment-proofs` (RLS: upload allowed, read restricted to `is_committee()`).
 - **Post-Submit**: Shows `"Menunggu verifikasi panitia"` + **"Join WhatsApp Group HEART"** (`HEART_WHATSAPP_GROUP_URL`). `/admin` remains view-only; committee verifies proofs in Supabase / Google Sheet.
-- **Realtime Google Sheet Sync**: On every new HEART submission/transfer, the server action fires a webhook to Google Apps Script / Sheets API (`GOOGLE_SHEETS_WEBHOOK_URL`) appending `[timestamp, order_code, full_name, email, whatsapp, nim_or_institution, referral_source, payment_proof_path, status]` immediately (downloadable as CSV anytime).
-- **Floating CP Button (`src/components/layout/FloatingCpButton.tsx`)**: Fixed bottom-right bubble on `/` and `/marketplace` (`"Ingin tanya? Bisa langsung contact CP kami yaa"`) linking to `https://wa.me/${CP_WHATSAPP_NUMBER}?text=...`.
+- **Realtime Google Sheet Sync (`src/services/sheets.service.ts`)**: On every new HEART submission/transfer, the server action calls `appendHeartTransferToSheet` (`GOOGLE_SHEETS_WEBHOOK_URL`) appending `[timestamp, order_code, full_name, email, whatsapp, nim_or_institution, referral_source, payment_proof_path, status]` immediately (downloadable as CSV anytime).
+- **Floating CP Button (`src/components/layout/FloatingCpButton.tsx`)**: Fixed bottom-right bubble mounted via `src/app/layout.tsx` on `/` and `/marketplace` (`"Ingin tanya? Bisa langsung contact CP kami yaa"`) linking to `https://wa.me/${CP_WHATSAPP_NUMBER}?text=...`.
 
 ---
 
@@ -450,9 +458,9 @@ export type CreateDonationInput = z.infer<typeof CreateDonationSchema>;
      - 5–9 members: `DISCOUNT_TIER_5` (10% off $\rightarrow$ Rp 135.000 / member)
      - $\ge$ 10 members: `DISCOUNT_TIER_10` (20% off $\rightarrow$ Rp 120.000 / member)
    - Prevents client-side price tampering.
-3. **Webinar Registration Pricing**:
-   - Fixed at `PRICE_WEBINAR_IDR` (Rp 50.000 / member).
-   - Generates an `orders` record of type `EVENT_TICKET` and creates payment gateway checkout.
+3. **HEART (Webinar) Manual Transfer**:
+   - Fixed at `PRICE_WEBINAR_IDR` (Rp 50.000 / individual; no group buying).
+   - Skips Tripay/payment gateway; uploads transfer proof (`.jpg`, `.jpeg`, `.png`, `.pdf` only, max 5 MB) to private Supabase Storage bucket `payment-proofs`, records `referral_source` & `payment_proof_path`, and appends a row to the live Google Sheet in realtime.
 4. **Webhook Verification (`Keane`)**:
    - `POST /api/webhooks/payment/route.ts` verifies HMAC-SHA256 signature.
    - Transitions order status to `PAID`.

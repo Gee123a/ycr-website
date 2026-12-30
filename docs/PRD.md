@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Organization** | UKM Keluarga Mahasiswa Katolik (KMK) — Universitas Ciputra |
 | **Division** | PDD Website (Production, Documentation, and Development) |
-| **Events Covered** | **Baksos**, **Ziarah**, **Webinar**, **Youth Catholic Revival (YCR — "The Highway")** |
+| **Events Covered** | **Baksos**, **Ziarah**, **HEART (Webinar)**, **Youth Catholic Revival (YCR — "The Highway")** |
 | **Coordinator** | **Gee** — oversees all tracks, owns scope, schedule, and ownership rules |
 | **Frontend Team** | **Ken** (FE-1: Timeline Bar, D-Day Hero Centerpiece & Homepage), **Dave** (FE-2: Registration Form, Marketplace & Admin) — *Next.js* |
 | **Backend Team** | **Sean** (BE-1: Schema, Auth, Events & Timeline), **Keane** (BE-2: Orders, Payments & Webhooks) — *Supabase* |
@@ -17,9 +17,9 @@
 Build a streamlined, mobile-first web platform (`*.site`) for UKM KMK Universitas Ciputra. The web platform delivers a focused, multi-page visitor and attendee experience centered around the Highway journey, official merchandise, and committee operations:
 
 1. **Expanding Timeline Bar & D-Day Showcase Stage**:
-   - **Pre-D-Day**: A sticky progress bar at the top of the viewport guiding visitors through the sequence of KMK events (**Baksos**, **Ziarah**, **Webinar**, **YCR**).
+   - **Pre-D-Day**: A sticky progress bar at the top of the viewport guiding visitors through the sequence of KMK events (**Baksos**, **Ziarah**, **HEART**, **YCR**).
    - **On D-Day (`Date.now() >= YCR_DATE_MIDNIGHT`)**: The timeline expands significantly from a simple top bar into the **primary visual hero focus of the page** (an expanded live Rundown Showcase stage with prominent session cards, live time indicator, speakers, and room locations). The registration form steps down into a secondary role (or displays "Registration Closed / Today's Live Event").
-2. **Context-Aware Paid Registration Form**:
+2. **Context-Aware Registration Form**:
    - The unified registration form on the homepage automatically adapts to the current date—presenting **HEART (Webinar)** first (before `YCR_OPENS_AT`), then switching to **YCR ("The Highway")** (individual + group with tiered discounts).
    - **HEART** uses **manual bank transfer** (display rekening + 1-click copy + transfer proof upload `.jpg/.jpeg/.png/.pdf` to private Supabase Storage → post-submit **WhatsApp Group join link**, no payment gateway and no Baileys bot).
    - **YCR** uses **Tripay payment gateway** (QRIS / Virtual Account) + Baileys WhatsApp QR ticket claim.
@@ -43,7 +43,7 @@ Build a streamlined, mobile-first web platform (`*.site`) for UKM KMK Universita
 - **Pinned Top Bar (Pre-D-Day Mode)**:
   - Full-width horizontal bar pinned at the top of the homepage (sticky on scroll).
   - A connecting progress line links circular nodes horizontally from left to right.
-  - Chronological event sequence: **Baksos** $\rightarrow$ **Ziarah** $\rightarrow$ **Webinar** $\rightarrow$ **YCR**.
+  - Chronological event sequence: **Baksos** $\rightarrow$ **Ziarah** $\rightarrow$ **HEART** $\rightarrow$ **YCR**.
 - **Node Visual States**:
   - `PAST`: Filled green circle indicating completed milestones.
   - `NOW`: Pulsing gold circle highlighting the currently active milestone.
@@ -95,13 +95,13 @@ Build a streamlined, mobile-first web platform (`*.site`) for UKM KMK Universita
   - Features:
     - Official YCR merch catalog (T-shirts, hoodies, wristbands, lanyard bundles).
     - Category filters and stock badge indicators.
-    - Persistent sliding Cart Drawer (`CartDrawer.tsx`) powered by Zustand store.
+    - Persistent sliding Cart Drawer (`CartDrawer.tsx`) backed by `localStorage` + `useSyncExternalStore`.
     - Direct payment checkout modal (`PaymentModal.tsx`) with QRIS & Virtual Account support.
   - Public donations will eventually be merged into this marketplace checkout flow.
 
 ### Module D: Payment Gateway & Webhook Engine (`Owner: Dave [FE] + Keane [BE]`)
 - **Embedded Payment Modal**:
-  - Handles payment for paid registrations (both Webinar and YCR) and marketplace merchandise via **Tripay** or **Midtrans Snap** (QRIS & Virtual Accounts).
+  - Handles payment for paid **YCR** registrations and marketplace merchandise via **Tripay** or **Midtrans Snap** (QRIS & Virtual Accounts). *(HEART uses manual bank transfer instead — see Module B).*
   - Displays dynamic payment instructions and listens for Supabase Realtime payment confirmation.
 - **Server-to-Server Webhook (`POST /api/webhooks/payment`)**:
   - Verifies cryptographic HMAC-SHA256 signature from the payment gateway.

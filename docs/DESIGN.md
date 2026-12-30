@@ -283,7 +283,10 @@ Kenneth builds these in `src/components/ui/` on shadcn/ui. Feature owners use th
 
 ### Timeline (Kenneth)
 - See 6.1. Each milestone has a title (`subheading`), date and time (`small`, `--ink-2`, e.g. "Sat, 20 Dec · 09:00 WIB"), and an optional one-line description.
-- The rundown section (tentative) uses the same road style with time blocks, and stays hidden until it has content.
+- On D-Day (`Date.now() >= YCR_DATE_MIDNIGHT`), the timeline expands into the primary Hero Rundown Showcase stage using the same road style with time blocks, speaker badges, and room locations.
+
+### Floating Contact Person (CP) button (Kenneth)
+- Fixed bottom-right pill/bubble on `/` and `/marketplace` (`"Ingin tanya? Bisa langsung contact CP kami yaa"`), minimum 44 × 44 px tap target, `--forest` fill with `--on-forest` text and `--shadow-raised`, opening `https://wa.me/${CP_WHATSAPP_NUMBER}?text=...` in a new tab. Hidden on `/admin`.
 
 ### Payment modal (Dave)
 - A bottom sheet on phones, a centred modal on wider screens, `--surface-raised`.
@@ -292,10 +295,10 @@ Kenneth builds these in `src/components/ui/` on shadcn/ui. Feature owners use th
 - No decorative animation while waiting; only the countdown moves.
 
 ### Registration form (Dave)
-- One card in the homepage's `#register` section. Before YCR opens it is the Webinar form (price badge, one person); after, the YCR form with an Individual / Group pill switch.
+- One card in the homepage's `#register` section. Before `YCR_OPENS_AT` it is the **HEART** form (individual-only, optional referral field, bank rekening card + Copy, `.jpg/.jpeg/.png/.pdf` proof upload max 5 MB → "Menunggu verifikasi panitia" + WA Group link); on/after `YCR_OPENS_AT`, the **YCR** form with an Individual / Group pill switch.
 - Group mode: the leader's row, then one row per member with a 44 px remove button, and an "Add member" secondary button. Switching to Individual hides the extra rows but keeps what was typed.
 - The price summary sits above the primary button and updates live: subtotal, group discount line (only when there is one), total, and the per-person price.
-- "Register and pay" opens the shared payment modal. If it is closed before paying, a secondary "Continue paying" button brings it back.
+- For YCR, "Register and pay" opens the shared payment modal (and shows a WhatsApp QR claim link + in-app QR on `PAID`). If it is closed before paying, a secondary "Continue paying" button brings it back.
 
 ### E-ticket (Kenneth)
 - A ticket-shaped card with notched sides. QR on a pure white panel (even in dark mode, for scanners), at least 220 px, with name, tier and check-in badge below.

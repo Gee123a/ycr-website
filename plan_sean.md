@@ -11,11 +11,11 @@
 - **Branch Prefix**: `feat/be-sean-*`
 - **Primary Deliverables**:
   1. Supabase PostgreSQL migrations for events, ticket tiers, registrations (with optional `nim_or_institution`), timeline milestones, and rundown sessions.
-  2. Row Level Security (RLS) policies and Committee Admin authentication middleware (`src/middleware.ts`).
-  3. Atomic PostgreSQL RPC `register_participant` (quota locking with `SELECT ... FOR UPDATE`).
-  4. QR check-in verification RPC `verify_and_checkin_ticket`.
-  5. Timeline data API endpoint (`src/app/api/timeline/route.ts`) returning `EventTimelineResponse` (milestones for pre-D-Day, detailed session rundown for the expanded D-Day hero centerpiece).
-  6. Server Actions / query services for events, registrations, timeline data, and admin metrics.
+  2. Row Level Security (RLS) policies and Committee Admin authentication guard (`src/proxy.ts`, Next.js 16).
+  3. Committee helper & QR check-in verification RPCs (`is_committee`, `verify_and_checkin_ticket`).
+  4. Timeline data API endpoint (`src/app/api/timeline/route.ts`) returning `EventTimelineResponse` (milestones for pre-D-Day, detailed session rundown for the expanded D-Day hero centerpiece).
+  5. Server Actions / query services for events, registrations, timeline data, and admin metrics.
+  6. HEART manual transfer migration (`0007_heart_manual_and_wa.sql`): `referral_source`, `payment_proof_path`, `whatsapp_sent_at` + private `payment-proofs` Storage bucket.
 
 ### Allowed Files & Directories (READ & WRITE)
 - `supabase/migrations/0001_events_and_tickets.sql`
@@ -41,7 +41,7 @@
 ### Context Files to Read (Minimal Token Load)
 1. `src/lib/constants.ts` (Single source of truth for dates and pricing)
 2. `src/lib/contracts/timeline.contract.ts` (`TimelineMilestone`, `RundownSession`, `EventTimelineResponse`)
-3. `src/lib/contracts/registration.contract.ts` (Registration data contracts: MemberSchema with optional `nimOrInstitution`, Paid Webinar and Paid YCR schemas)
+3. `src/lib/contracts/registration.contract.ts` (Registration data contracts: MemberSchema with optional `nimOrInstitution`, HEART manual transfer & Paid YCR schemas)
 4. `src/lib/contracts/events.contract.ts`
 5. `docs/ARCHITECTURE.md` (Sections 3, 4, 5 & 6: Database Schema ERD, RLS matrix, and RPC patterns)
 
