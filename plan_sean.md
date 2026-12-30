@@ -22,7 +22,7 @@
 - `supabase/migrations/0003_rls_and_rpcs.sql`
 - `supabase/migrations/0004_event_timeline.sql`
 - `supabase/migrations/0006_event_rundown.sql`
-- `supabase/migrations/0007_whatsapp_delivery.sql`
+- `supabase/migrations/0007_heart_manual_and_wa.sql`
 - `supabase/seed.sql`
 - `src/lib/supabase/` (`client.ts`, `server.ts`, `admin.ts`)
 - `src/proxy.ts` (Admin auth guard — Next.js 16)
@@ -70,8 +70,10 @@
 - [x] **Task 6: Core Admin & Registration Services (`src/services/`) — [DONE]**
   - [x] `registrations.service.ts` (wraps `verify_and_checkin_ticket`) and `admin.service.ts` (dashboard KPIs/tables).
 
-- [ ] **Task 7: WhatsApp Delivery Column (`0007_whatsapp_delivery.sql`)**
-  - [ ] Add nullable `whatsapp_sent_at timestamptz` column to `public.registrations` for Keane's `whatsapp-bot/` delivery tracking.
+- [ ] **Task 7: HEART Manual Transfer Columns, Storage Bucket & WA Tracking (`0007_heart_manual_and_wa.sql`)**
+  - [ ] Add nullable columns on `public.registrations`: `referral_source text`, `payment_proof_path text`, and `whatsapp_sent_at timestamptz`.
+  - [ ] Create private Supabase Storage bucket `payment-proofs` (`file_size_limit = 5242880`, allowed MIME types: `image/jpeg`, `image/png`, `application/pdf`).
+  - [ ] Add Storage RLS policies: allow HEART proof upload, restrict `SELECT` / signed URL access strictly to `public.is_committee()`.
 
 ---
 

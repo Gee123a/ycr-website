@@ -112,11 +112,18 @@
   - [x] On QR scan: Send `ticket_code` to verification service / mock check-in (`mock-check-in.ts`).
   - [x] Visual & audio feedback: Green card for valid ticket, Red alert for duplicate scan (`ALREADY_CHECKED_IN`).
 
-- [ ] **Task 8: Backend Integration & WhatsApp Ticket Claim (Branch `feat/fe-dave-backend-wiring` Ready)**
+- [ ] **Task 8: Backend Integration, HEART Manual Transfer & YCR WhatsApp Claim**
   - [ ] Review & merge `origin/feat/fe-dave-backend-wiring` (`a7e995b`) into `main` (check diffs on `0002`/`0005` first).
-  - [ ] Verify `mock-*.ts` replacements and scoped Supabase Realtime + HTTP polling fallback in `order-status.ts`.
-  - [ ] On `PaymentModal` `PAID` view for `EVENT_TICKET`: add **"Claim QR Ticket on WhatsApp"** link (`https://wa.me/${COMMITTEE_WHATSAPP_NUMBER}?text=CLAIM%20${orderCode}` using `src/lib/constants.ts`) **plus** an in-app QR display fallback in case the bot is offline.
-  - [ ] Ensure static merch/event images live in `public/` (not Supabase Storage) to preserve free-tier egress.
+  - [ ] **Update `src/lib/constants.ts` (placeholders)**: push `YCR_OPENS_AT` to a future date (so **HEART** shows first now) and add `HEART_BANK_NAME`, `HEART_BANK_ACCOUNT`, `HEART_BANK_HOLDER`, `HEART_WHATSAPP_GROUP_URL`, `CP_WHATSAPP_NUMBER`.
+  - [ ] **Update `WebinarForm.tsx` → HEART Manual Transfer (Individual Only, No Payment Gateway)**:
+    - Rename UI copy from Webinar → **HEART**.
+    - Add optional single text field `referralSource` (`"Tahu HEART dari siapa? (Nama & Divisi panitia / sumber lain)"`).
+    - Replace `PaymentMethodField` with bank rekening card (`HEART_BANK_NAME`, `HEART_BANK_ACCOUNT` + 1-click Copy, `HEART_BANK_HOLDER`).
+    - Add transfer proof file input accepting **only `.jpg`, `.jpeg`, `.png`, `.pdf`** (max 5 MB), uploading to private Supabase Storage bucket `payment-proofs`.
+    - On submit: show `"Pendaftaran diterima — menunggu verifikasi panitia"` + **"Join WhatsApp Group HEART"** link (`HEART_WHATSAPP_GROUP_URL`). No Baileys bot for HEART.
+  - [ ] **YCR `PaymentModal` `PAID` view**: add **"Claim QR Ticket on WhatsApp"** link (`https://wa.me/${COMMITTEE_WHATSAPP_NUMBER}?text=CLAIM%20${orderCode}`) **plus** an in-app QR fallback.
+  - [ ] Keep `/admin` **view-only** for HEART manual transfer verification (committee checks proofs in Supabase / live Google Sheet; keep existing 1-click CSV export).
+  - [ ] Keep static merch/event images in `public/` (not Supabase Storage) to preserve free-tier egress.
 
 ---
 

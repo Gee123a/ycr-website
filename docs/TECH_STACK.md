@@ -12,8 +12,10 @@
 | **Authentication** | **Supabase Auth (`@supabase/ssr`)** | Cookie-based SSR Auth for Committee Admin Portal (`/admin`) | **Sean** |
 | **Realtime Engine** | **Supabase Realtime** | Scoped strictly to open `PaymentModal` (200 concurrent limit; HTTP polling fallback) | **Dave** & **Keane** |
 | **Static Assets & Media** | **Next.js `public/` (Vercel CDN)** | Event posters, brand emblems, merch photos (avoids Supabase Egress/Storage usage) | **Ken** & **Dave** |
+| **Transfer Proof Storage** | **Supabase Storage (`payment-proofs`)** | Private bucket (max 5 MB, `.jpg/.jpeg/.png/.pdf` only, admin-only signed URLs) for HEART manual transfer receipts | **Sean** & **Dave** |
+| **Realtime Sheet Export** | **Google Sheets (Apps Script / Sheets API)** | Auto-appends every new HEART transfer + all fields in realtime (CSV-exportable anytime) | **Keane** |
 | **Hosting & Deployment** | **Vercel (Hobby / Free Tier)** | Auto-deploy from `main`, 100 GB/mo bandwidth, HTTPS + custom domain | **Gee** |
-| **WhatsApp Ticket Bot** | **`@whiskeysockets/baileys` + `qrcode`** | Unofficial WA WebSocket worker in `whatsapp-bot/` (persistent Node host, **not** Vercel; dedicated SIM, inbound `CLAIM <ORDER_CODE>` only) | **Keane** |
+| **WhatsApp Ticket Bot** | **`@whiskeysockets/baileys` + `qrcode`** | Unofficial WA worker in `whatsapp-bot/` on **DigitalOcean $4/mo Droplet (SGP1)** — YCR tickets only (dedicated SIM, inbound `CLAIM <ORDER_CODE>`) | **Keane** |
 | **Payment Gateway** | **Tripay / Midtrans Snap** | QRIS (0.7% MDR) & Virtual Accounts + HMAC Webhook | **Keane** |
 | **QR Ticket Engine** | **`qrcode.react` + `html5-qrcode`** | Scannable QR generation + Mobile Camera Gate Scanner (`/admin/scan`) | **Ken** & **Dave** |
 

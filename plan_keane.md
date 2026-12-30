@@ -61,11 +61,14 @@
 - [x] **Task 5: Backend Donations (`supabase/migrations/0005_donations.sql`, `src/services/donations.service.ts`) — [DONE]**
   - [x] Retained in codebase for backend use (no standalone `/donate` page).
 
-- [ ] **Task 6: Baileys WhatsApp Ticket Bot (`whatsapp-bot/`)**
-  - [ ] Minimal persistent Node worker using `@whiskeysockets/baileys` + `qrcode` (deploy separately from Vercel on VPS / Railway / Fly.io / PM2 with a dedicated committee SIM).
+- [ ] **Task 6: Baileys WhatsApp Ticket Bot (`whatsapp-bot/` — YCR Main Event Only)**
+  - [ ] Minimal persistent Node worker using `@whiskeysockets/baileys` + `qrcode`, deployed on **DigitalOcean $4/mo Basic Droplet (Singapore SGP1)** with PM2/Docker and a dedicated committee SIM *(HEART does not use Baileys — HEART uses a WA Group join link)*.
   - [ ] Listen for inbound `CLAIM <ORDER_CODE>` messages (user clicks `wa.me` link first — never cold-blast).
   - [ ] Verify `orders.payment_status === 'PAID'` in Supabase (`service_role`) **and** sender phone matches `orders.buyer_whatsapp` (normalized `628...`) or a participant's `registrations.whatsapp`.
   - [ ] Generate PNG QR buffer(s) encoding each row's exact `registrations.ticket_code` (`TKT-<16-HEX>`), reply with labeled image(s) (all members for YCR groups), and set `whatsapp_sent_at = now()`.
+
+- [ ] **Task 7: Realtime Google Sheets Sync for HEART Transfers**
+  - [ ] On every new HEART registration/transfer submission, append a row in realtime via Google Apps Script webhook / Sheets API (`GOOGLE_SHEETS_WEBHOOK_URL`) containing all fields (`timestamp`, `order_code`, `full_name`, `email`, `whatsapp`, `nim_or_institution`, `referral_source`, `payment_proof_path`, `status`) so committee has a live spreadsheet (CSV-exportable anytime).
 
 ---
 

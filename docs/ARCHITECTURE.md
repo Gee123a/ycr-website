@@ -76,10 +76,10 @@ flowchart LR
 │       ├── 0004_event_timeline.sql           # [Sean]  event_milestones
 │       ├── 0005_donations.sql                # [Keane] donations + DONATION order type (backend)
 │       ├── 0006_event_rundown.sql            # [Sean]  event_sessions (D-Day rundown)
-│       └── 0007_whatsapp_delivery.sql        # [Sean]  whatsapp_sent_at on registrations
+│       └── 0007_heart_manual_and_wa.sql      # [Sean]  referral_source, payment_proof_path, whatsapp_sent_at + private payment-proofs bucket
 ├── whatsapp-bot/                      # [Keane] Standalone Node worker (@whiskeysockets/baileys + qrcode)
-│   ├── index.ts                       # Inbound CLAIM <ORDER_CODE> handler -> reply QR PNG(s)
-│   ├── package.json                   # Own deps; deploy separately (VPS / Railway / Fly.io)
+│   ├── index.ts                       # Inbound CLAIM <ORDER_CODE> handler -> reply QR PNG(s) (YCR only)
+│   ├── package.json                   # Own deps; deploy on DigitalOcean $4/mo Droplet (SGP1)
 │   └── .env.example                   # SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, auth dir
 └── src/
     ├── proxy.ts                       # [Sean] Protects /admin with Supabase Auth (Next.js 16)
@@ -146,15 +146,14 @@ To avoid drift and magical hardcoded numbers between frontend forms and backend 
 /**
  * Event Date Boundaries
  */
-export const YCR_OPENS_AT = new Date('2026-04-01T00:00:00+07:00');
-export const YCR_DATE_MIDNIGHT = new Date('2026-05-16T00:00:00+07:00');
+export const YCR_OPENS_AT = new Date('2027-02-01T00:00:00+07:00'); // future placeholder so HEART shows first
+export const YCR_DATE_MIDNIGHT = new Date('2027-03-15T00:00:00+07:00');
 
 /**
  * Base Event Pricing (in IDR)
- * Both Webinar and YCR Individual are PAID registrations.
  */
-export const PRICE_WEBINAR_IDR = 50_000;
-export const PRICE_YCR_INDIVIDUAL_IDR = 150_000;
+export const PRICE_WEBINAR_IDR = 50_000;          // HEART (manual transfer)
+export const PRICE_YCR_INDIVIDUAL_IDR = 150_000;  // YCR (Tripay)
 
 /**
  * YCR Group Volume Discount Tiers
@@ -163,9 +162,14 @@ export const DISCOUNT_TIER_5 = 0.10;   // 10% discount for 5–9 participants
 export const DISCOUNT_TIER_10 = 0.20;  // 20% discount for 10+ participants
 
 /**
- * Dedicated committee WhatsApp number for ticket claim bot (628... format, no +).
+ * HEART Manual Transfer, WA Group & Contact Person Placeholders
  */
-export const COMMITTEE_WHATSAPP_NUMBER = "6280000000000";
+export const HEART_BANK_NAME = "BCA";
+export const HEART_BANK_ACCOUNT = "0000000000";
+export const HEART_BANK_HOLDER = "Panitia YCR KMK UC";
+export const HEART_WHATSAPP_GROUP_URL = "https://chat.whatsapp.com/REPLACE_ME";
+export const CP_WHATSAPP_NUMBER = "6280000000000";        // Floating CP button
+export const COMMITTEE_WHATSAPP_NUMBER = "6280000000000"; // Baileys YCR QR bot (628..., no +)
 ```
 
 ---
@@ -211,6 +215,8 @@ erDiagram
         text email
         text whatsapp
         text nim_or_institution "nullable / optional"
+        text referral_source "nullable — HEART committee name & division / source"
+        text payment_proof_path "nullable — private Supabase Storage path (payment-proofs)"
         text registration_type "INDIVIDUAL | GROUP"
         text ticket_code UK "TKT-<16-HEX> QR check-in token"
         text checkin_status "UNCHECKED | CHECKED_IN"
@@ -312,12 +318,13 @@ export const MemberSchema = z.object({
 });
 export type Member = z.infer<typeof MemberSchema>;
 
-// Webinar Registration (PAID - Rp 50.000 placeholder, Individual only)
-export const CreateWebinarRegistrationSchema = z.object({
+// HEART (Webinar) Registration (Manual Bank Transfer — Individual only, no payment gateway)
+export const CreateHeartRegistrationSchema = z.object({
   member: MemberSchema,
-  paymentMethod: PaidMethodSchema,
+  referralSource: z.string().max(120).optional(), // "Nama & Divisi panitia / sumber lain"
+  paymentProofPath: z.string().min(1),            // path in private `payment-proofs` bucket (.jpg/.jpeg/.png/.pdf, <=5MB)
 });
-export type CreateWebinarRegistrationInput = z.infer<typeof CreateWebinarRegistrationSchema>;
+export type CreateHeartRegistrationInput = z.infer<typeof CreateHeartRegistrationSchema>;
 
 // YCR Individual Registration (PAID - Rp 150.000 placeholder)
 export const CreateYcrRegistrationSchema = z.object({
@@ -410,18 +417,24 @@ export const CreateDonationSchema = z.object({
 export type CreateDonationInput = z.infer<typeof CreateDonationSchema>;
 ```
 
-### 5.6 WhatsApp Ticket Claim Flow (`whatsapp-bot/` — Baileys)
-- **Trigger**: After `orders.payment_status === 'PAID'`, `PaymentModal` shows a **"Claim QR Ticket on WhatsApp"** link:
-  `https://wa.me/${COMMITTEE_WHATSAPP_NUMBER}?text=CLAIM%20${orderCode}`
+### 5.6 WhatsApp Ticket Claim Flow (`whatsapp-bot/` — Baileys, YCR Only)
+- **Trigger**: After `orders.payment_status === 'PAID'` for **YCR** tickets, `PaymentModal` shows a **"Claim QR Ticket on WhatsApp"** link:
+  `https://wa.me/${COMMITTEE_WHATSAPP_NUMBER}?text=CLAIM%20${orderCode}` *(HEART does not use Baileys — see 5.7).*
 - **Why inbound-only**: User initiates the chat first, lowering ban risk vs cold blasting. Still use a **dedicated committee SIM** (unofficial API violates WhatsApp ToS).
-- **Deployment**: Persistent Node.js worker in `whatsapp-bot/` (VPS / Railway / Fly.io / always-on laptop with PM2 or Docker). **Cannot run on Vercel serverless.**
+- **Deployment**: Persistent Node.js worker in `whatsapp-bot/` hosted on **DigitalOcean $4/mo Basic Droplet (Singapore SGP1)** with PM2/Docker. **Cannot run on Vercel serverless.**
 - **Verification & Reply**:
   1. Parse `CLAIM <ORDER_CODE>` from incoming message.
   2. Query Supabase (`service_role`): confirm `orders.payment_status === 'PAID'` **and** sender JID phone matches `orders.buyer_whatsapp` (normalized to `628...`) or a participant's `registrations.whatsapp`.
-  3. For each matching row in `registrations` (handles both individual Webinar/YCR and multi-person YCR groups), generate a PNG QR buffer encoding the **exact** `ticket_code` (`TKT-<16-HEX>`).
+  3. For each matching row in `registrations` (handles both individual and multi-person YCR groups), generate a PNG QR buffer encoding the **exact** `ticket_code` (`TKT-<16-HEX>`).
   4. Reply with the labeled QR image(s) (`full_name`, event, tier) and set `whatsapp_sent_at = now()`.
 - **Scanner compatibility**: Zero changes needed — `/admin/scan` calls `verify_and_checkin_ticket(p_ticket_code)` directly.
 - **Fallback**: `PaymentModal` always shows/links the QR in-app on `PAID` so attendees are never stranded if the bot disconnects.
+
+### 5.7 HEART Manual Transfer, Realtime Google Sheet Sync & Floating CP Button
+- **Manual Transfer & Proof Upload**: HEART skips Tripay. The form displays `HEART_BANK_NAME`, `HEART_BANK_ACCOUNT` (+ 1-click Copy), and `HEART_BANK_HOLDER`. Visitors upload proof (`.jpg`, `.jpeg`, `.png`, `.pdf` only, max 5 MB) to private Supabase Storage bucket `payment-proofs` (RLS: upload allowed, read restricted to `is_committee()`).
+- **Post-Submit**: Shows `"Menunggu verifikasi panitia"` + **"Join WhatsApp Group HEART"** (`HEART_WHATSAPP_GROUP_URL`). `/admin` remains view-only; committee verifies proofs in Supabase / Google Sheet.
+- **Realtime Google Sheet Sync**: On every new HEART submission/transfer, the server action fires a webhook to Google Apps Script / Sheets API (`GOOGLE_SHEETS_WEBHOOK_URL`) appending `[timestamp, order_code, full_name, email, whatsapp, nim_or_institution, referral_source, payment_proof_path, status]` immediately (downloadable as CSV anytime).
+- **Floating CP Button (`src/components/layout/FloatingCpButton.tsx`)**: Fixed bottom-right bubble on `/` and `/marketplace` (`"Ingin tanya? Bisa langsung contact CP kami yaa"`) linking to `https://wa.me/${CP_WHATSAPP_NUMBER}?text=...`.
 
 ---
 

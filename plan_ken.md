@@ -64,9 +64,11 @@
   - [ ] Export official assets from Canva `MASDES_The Highway` (Slides 1 & 12) into `public/brand/` and replace wireframe placeholders.
   - [ ] Update placeholder copywriting, event dates, and rundown details once confirmed by the committee.
 
-- [ ] **Task 5: Shared Shell, Navbar & Footer (`src/components/layout/`) — [Minimal Shell DONE, Brand Assets Pending]**
+- [ ] **Task 5: Shared Shell, Navbar, Footer & Floating CP Button (`src/components/layout/`)**
   - [x] Build `SiteHeader.tsx` and `SiteFooter.tsx` with active navigation links (`/` and `/marketplace`) and `44x44px` mobile tap targets.
   - [ ] Replace text/initial logo placeholders with official Universitas Ciputra, KMK, and The Highway emblems from Canva `MASDES_The Highway` (Slide 2).
+  - [ ] Build `FloatingCpButton.tsx`: fixed bottom-right floating bubble rendered on `/` and `/marketplace` (`"Ingin tanya? Bisa langsung contact CP kami yaa"`) linking directly to `https://wa.me/${CP_WHATSAPP_NUMBER}?text=...` (from `src/lib/constants.ts`).
+  - [ ] Rename `"Webinar"` display copy in homepage/timeline labels to **`HEART`** (individual webinar event).
 
 ---
 

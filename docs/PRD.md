@@ -20,10 +20,13 @@ Build a streamlined, mobile-first web platform (`*.site`) for UKM KMK Universita
    - **Pre-D-Day**: A sticky progress bar at the top of the viewport guiding visitors through the sequence of KMK events (**Baksos**, **Ziarah**, **Webinar**, **YCR**).
    - **On D-Day (`Date.now() >= YCR_DATE_MIDNIGHT`)**: The timeline expands significantly from a simple top bar into the **primary visual hero focus of the page** (an expanded live Rundown Showcase stage with prominent session cards, live time indicator, speakers, and room locations). The registration form steps down into a secondary role (or displays "Registration Closed / Today's Live Event").
 2. **Context-Aware Paid Registration Form**:
-   - The unified registration form on the homepage automatically adapts to the current date—presenting either the **Webinar** registration or the **YCR** registration (with individual/group toggles and live tiered pricing).
-   - **Both Webinar and YCR are PAID events** (Webinar: Rp 50.000 placeholder; YCR Individual: Rp 150.000 placeholder) and trigger checkout sessions via the payment gateway.
-   - `nimOrInstitution` (NIM / School / Institution) is supported as an optional field on all member registrations.
-3. **Official Marketplace (`/marketplace`)**:
+   - The unified registration form on the homepage automatically adapts to the current date—presenting **HEART (Webinar)** first (before `YCR_OPENS_AT`), then switching to **YCR ("The Highway")** (individual + group with tiered discounts).
+   - **HEART** uses **manual bank transfer** (display rekening + 1-click copy + transfer proof upload `.jpg/.jpeg/.png/.pdf` to private Supabase Storage → post-submit **WhatsApp Group join link**, no payment gateway and no Baileys bot).
+   - **YCR** uses **Tripay payment gateway** (QRIS / Virtual Account) + Baileys WhatsApp QR ticket claim.
+   - `nimOrInstitution` is optional on all member registrations; HEART also includes an optional single text field for referral (`"Tahu HEART dari siapa? (Nama & Divisi panitia / sumber lain)"`).
+3. **Floating Contact Person (CP) Button**:
+   - Fixed bottom-right floating bubble on `/` and `/marketplace` (`"Ingin tanya? Bisa langsung contact CP kami yaa"`) opening a direct WhatsApp (`wa.me`) chat with the committee CP.
+4. **Official Marketplace (`/marketplace`)**:
    - Dave's completed work is retained as an **active, first-class page** in this repository. It features the official merch catalog, category filters, a persistent cart drawer, and a direct checkout modal.
 
 ### Route Architecture
@@ -58,13 +61,15 @@ Build a streamlined, mobile-first web platform (`*.site`) for UKM KMK Universita
 - **Single Source of Truth Constants**:
   - Date thresholds and prices are imported strictly from `src/lib/constants.ts` (`YCR_OPENS_AT`, `YCR_DATE_MIDNIGHT`, `PRICE_WEBINAR_IDR = 50_000`, `PRICE_YCR_INDIVIDUAL_IDR = 150_000`, `DISCOUNT_TIER_5 = 0.10`, `DISCOUNT_TIER_10 = 0.20`).
 - **Date-Aware Form Switching**:
-  - **Before `YCR_OPENS_AT`**: Displays the **Webinar** registration form.
+  - **Before `YCR_OPENS_AT`**: Displays the **HEART (Webinar)** registration form (push `YCR_OPENS_AT` forward so HEART is active first).
   - **On/After `YCR_OPENS_AT`**: Displays the **YCR ("The Highway")** registration form.
-- **Webinar Registration Form (PAID)**:
-  - Individual participant registration (Rp 50.000 placeholder).
-  - Member fields: Full Name, Email, WhatsApp number, and optional `nimOrInstitution`.
-  - Payment method selector (`PaidMethodSchema`: QRIS, BCAVA, BRIVA, BNIVA, MANDIRIVA).
-  - Form submission triggers a checkout session via Tripay/Midtrans Snap.
+- **HEART (Webinar) Registration Form (Manual Bank Transfer — Individual Only)**:
+  - Individual participant only (no group buying, Rp 50.000 placeholder).
+  - Member fields: Full Name, Email, WhatsApp number, optional `nimOrInstitution`, and optional single text field `referralSource` (`"Tahu HEART dari siapa? (Nama & Divisi panitia / sumber lain)"`).
+  - **No Payment Gateway**: Displays bank name, rekening number (+ 1-click Copy), and account holder name from `src/lib/constants.ts`.
+  - **Payment Proof Upload**: Accepts **only `.jpg`, `.jpeg`, `.png`, `.pdf`** (max 5 MB), stored in private Supabase Storage bucket `payment-proofs` (admin-only signed URLs).
+  - **Post-Upload**: Shows `"Pendaftaran diterima — menunggu verifikasi panitia"` + **"Join WhatsApp Group HEART"** link (no Baileys bot for HEART).
+  - **Realtime Spreadsheet Sync**: Every new HEART transfer/submission auto-appends all fields + referral + proof path/link + status to a live **Google Sheet** in realtime (downloadable as CSV anytime).
 - **YCR Registration Form (PAID)**:
   - Pill selector toggle between **Individual** and **Group** registration.
   - **Individual Mode**:
@@ -102,16 +107,16 @@ Build a streamlined, mobile-first web platform (`*.site`) for UKM KMK Universita
   - Verifies cryptographic HMAC-SHA256 signature from the payment gateway.
   - Transitions order/registration status from `PENDING` $\rightarrow$ `PAID` | `EXPIRED` | `FAILED`.
   - On `PAID`, marks all registered members as confirmed and generates scannable `TKT-<16-HEX>` ticket codes.
-- **WhatsApp Ticket Delivery (`whatsapp-bot/` — Baileys)**:
-  - On `PAID`, `PaymentModal` shows a **"Claim QR Ticket on WhatsApp"** link (`wa.me`) pre-filled with `CLAIM <ORDER_CODE>`.
-  - After the user sends that message, the Baileys bot verifies `PAID` status + sender phone number and replies with unique QR ticket PNG(s) (one per member for YCR groups), compatible with `/admin/scan`.
+- **WhatsApp Ticket Delivery (`whatsapp-bot/` — Baileys, YCR Main Event Only)**:
+  - For **YCR** `PAID` orders, `PaymentModal` shows a **"Claim QR Ticket on WhatsApp"** link (`wa.me`) pre-filled with `CLAIM <ORDER_CODE>` (HEART uses a static WA Group join link instead).
+  - After the user sends that message, the Baileys bot (hosted on DigitalOcean $4/mo Droplet SGP1) verifies `PAID` status + sender phone number and replies with unique QR ticket PNG(s) (one per member for YCR groups), compatible with `/admin/scan`.
   - **Fallback**: QR ticket remains viewable in-app inside `PaymentModal` in case the WhatsApp bot is offline.
 
 ### Module E: Committee Admin & Gate Scanner (`Owner: Dave [FE] + Sean/Keane [BE]`)
-*(Dave's implementation is complete and preserved as-is).*
-- **Role-Protected `/admin` Portal** (Supabase Auth):
-  - Overview KPI cards: Total Registrations (Webinar & YCR), Total Revenue, Checked-In Count, Merch Sold.
-  - Filterable table of registered participants with **1-Click CSV/Excel Export**.
+*(Dave's implementation is complete and preserved as-is; view-only for HEART manual transfers).*
+- **Role-Protected `/admin` Portal** (Supabase Auth — view-only for manual transfer proofs; committee checks proofs in Supabase / live Google Sheet):
+  - Overview KPI cards: Total Registrations (HEART & YCR), Total Revenue, Checked-In Count, Merch Sold.
+  - Filterable table of registered participants with **1-Click CSV/Excel Export** (complementing the realtime Google Sheet auto-append).
 - **Mobile Camera QR Scanner (`/admin/scan`)**:
   - Real-time mobile gate check-in for committee members with instant duplicate scan detection (`ALREADY_CHECKED_IN` warning).
 
